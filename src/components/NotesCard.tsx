@@ -116,11 +116,11 @@ function ChunkSection({
               {chunk.error || t.failedSegmentFallback}
             </p>
             {chunk.debugDetail && !isRetrying && (
-              <div className="mt-1.5">
+              <div className="mt-1">
                 <button
                   type="button"
                   onClick={() => setShowDetail((prev) => !prev)}
-                  className="text-xs font-medium text-red-800/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-100 underline underline-offset-2 cursor-pointer"
+                  className="min-h-[44px] lg:min-h-0 inline-flex items-center px-1 -ml-1 text-xs font-medium text-red-800/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-100 underline underline-offset-2 cursor-pointer"
                 >
                   {showDetail ? t.technicalDetailsHide : t.technicalDetailsShow}
                 </button>
@@ -417,7 +417,7 @@ export function NotesCard({
             )}
 
             {result.isPartial && !isStreaming && (
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
                 <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 break-words">
                   {t.partialStoppedBadge
                     .replace(
@@ -436,7 +436,7 @@ export function NotesCard({
                   <button
                     type="button"
                     onClick={onContinuePartial}
-                    className="no-print inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                    className="no-print w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     <span>{t.continueBtn}</span>
@@ -445,11 +445,11 @@ export function NotesCard({
               </div>
             )}
 
-            <div className="no-print mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="no-print mt-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -469,12 +469,13 @@ export function NotesCard({
                 labels={exportLabels}
                 onToast={onToast}
                 align="left"
+                fullWidthOnMobile
               />
 
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
               >
                 <Share2 className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                 <span>{exportLabels.shareButton}</span>
@@ -485,7 +486,7 @@ export function NotesCard({
                   href={result.canonicalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                 >
                   <span>{t.watchOnYoutube}</span>
                   <ExternalLink className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
@@ -496,7 +497,7 @@ export function NotesCard({
                 <button
                   type="button"
                   onClick={onClearResult}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 hover:bg-red-50/50 dark:hover:bg-red-950/30 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 hover:bg-red-50/50 dark:hover:bg-red-950/30 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.clearResultBtn}</span>
@@ -516,9 +517,9 @@ export function NotesCard({
         <div
           role="tablist"
           aria-label="Filter note sections"
-          className="mt-6 pt-5 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+          className="mt-6 pt-5 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0"
         >
-          <div className="flex items-center gap-1 p-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg overflow-x-auto max-w-full">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:items-center gap-1 p-1 bg-zinc-100 dark:bg-zinc-800 rounded-lg max-w-full">
             {(
               [
                 { id: "all", label: t.tabAll },
@@ -533,18 +534,18 @@ export function NotesCard({
                 role="tab"
                 aria-selected={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
-                className={`min-h-[44px] lg:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[44px] lg:min-h-0 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center justify-center text-center min-w-0 truncate sm:whitespace-nowrap sm:shrink-0 cursor-pointer ${
                   filter === tab.id
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
                 }`}
               >
-                {tab.label}
+                <span className="truncate">{tab.label}</span>
               </button>
             ))}
           </div>
 
-          <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">
+          <div className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums sm:shrink-0 break-words min-w-0">
             {noteSectionCount} {isTranscriptMode ? t.transcriptSections : t.topicSections} ·{" "}
             {effectiveTakeaways.length} {t.keyTakeawaysLabel}
           </div>

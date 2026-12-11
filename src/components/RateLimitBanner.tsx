@@ -169,12 +169,12 @@ export function RateLimitBanner({
             </p>
           )}
 
-          <div className="pt-1 flex flex-wrap items-center gap-2.5">
+          <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
             {needsApiKey && (
               <button
                 type="button"
                 onClick={onOpenApiKey}
-                className="min-h-[44px] lg:min-h-[38px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-amber-700 hover:bg-amber-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                className="w-full sm:w-auto min-h-[44px] lg:min-h-[38px] px-3.5 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-amber-700 hover:bg-amber-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
               >
                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t.addApiKeyBtn}</span>
@@ -182,7 +182,7 @@ export function RateLimitBanner({
             )}
 
             {/* Split Button: Primary Resume / Try Again + Manual/Auto Dropdown */}
-            <div ref={splitContainerRef} className="relative inline-flex shrink-0">
+            <div ref={splitContainerRef} className="relative w-full sm:w-auto inline-flex shrink-0">
               <button
                 type="button"
                 disabled={isRunning}
@@ -190,7 +190,7 @@ export function RateLimitBanner({
                   setMenuOpen(false);
                   onResumeNow();
                 }}
-                className="min-h-[44px] lg:min-h-[38px] pl-3.5 pr-3 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-l-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                className="flex-1 sm:flex-initial min-h-[44px] lg:min-h-[38px] pl-3.5 pr-3 py-2 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-l-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
               >
                 {job.mode === "short" ? (
                   <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -207,7 +207,7 @@ export function RateLimitBanner({
                 aria-haspopup="menu"
                 aria-label={t.resumeOptionsAria}
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="min-h-[44px] lg:min-h-[38px] min-w-[38px] px-2.5 inline-flex items-center justify-center rounded-r-lg border-l border-zinc-700 dark:border-zinc-300 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                className="min-h-[44px] lg:min-h-[38px] min-w-[44px] lg:min-w-[38px] px-2.5 inline-flex items-center justify-center rounded-r-lg border-l border-zinc-700 dark:border-zinc-300 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
               >
                 <ChevronDown className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -216,7 +216,7 @@ export function RateLimitBanner({
                 <div
                   role="menu"
                   aria-label={t.resumeOptionsAria}
-                  className="absolute left-0 top-full mt-1.5 z-30 w-64 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-lg py-1.5"
+                  className="absolute left-0 right-0 sm:right-auto top-full mt-1.5 z-30 sm:w-64 max-w-[calc(100vw-3rem)] rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-lg py-1.5"
                 >
                   {(
                     [
@@ -254,7 +254,7 @@ export function RateLimitBanner({
             <button
               type="button"
               onClick={onCancel}
-              className="min-h-[44px] lg:min-h-[38px] px-3.5 py-2 inline-flex items-center justify-center text-xs font-medium rounded-lg border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-zinc-900/70 text-amber-950 dark:text-amber-100 hover:bg-white dark:hover:bg-zinc-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+              className="w-full sm:w-auto min-h-[44px] lg:min-h-[38px] px-3.5 py-2 inline-flex items-center justify-center text-xs font-medium rounded-lg border border-amber-300 dark:border-amber-700 bg-white/80 dark:bg-zinc-900/70 text-amber-950 dark:text-amber-100 hover:bg-white dark:hover:bg-zinc-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
             >
               {t.cancelBtn}
             </button>

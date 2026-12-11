@@ -1057,11 +1057,11 @@ export function ProfilePage({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => void onLogout()}
-            className="min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-sm font-semibold transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" aria-hidden="true" />
             <span>{labels.logoutBtn}</span>
@@ -1071,7 +1071,7 @@ export function ProfilePage({
             type="button"
             disabled={loggingOutAll}
             onClick={() => void handleLogoutAll()}
-            className="min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full sm:w-auto min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
             {loggingOutAll ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1094,7 +1094,7 @@ export function ProfilePage({
       )}
 
       {/* Identity Strip */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 min-w-0">
         <div className="flex items-center gap-4 min-w-0">
           <div className="w-14 h-14 rounded-full bg-red-600 text-white font-bold text-lg flex items-center justify-center shrink-0">
             {getOwnerInitials(owner.name, owner.username)}
@@ -1120,7 +1120,7 @@ export function ProfilePage({
               setTogglingAccess(false);
             }
           }}
-          className={`min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 self-start sm:self-auto shrink-0 ${
+          className={`w-full sm:w-auto min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 shrink-0 ${
             ownerSession.ownerAccessEnabled
               ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800"
               : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
@@ -1140,11 +1140,11 @@ export function ProfilePage({
       </div>
 
       {/* Main 2-column grid (single column with 24px gap below lg) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start min-w-0">
         {/* LEFT COLUMN */}
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {/* Card 1: Personal details (Name, Username, Email, Phone) */}
-          <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+          <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xs space-y-6 min-w-0">
             <div className="flex items-center gap-2.5">
               <User className="w-5 h-5 text-zinc-500 dark:text-zinc-400 shrink-0" aria-hidden="true" />
               <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50">
@@ -1187,7 +1187,7 @@ export function ProfilePage({
                   disabled={savingDetails}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
               </div>
 
@@ -1205,7 +1205,7 @@ export function ProfilePage({
                   disabled={savingDetails}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
               </div>
 
@@ -1223,7 +1223,7 @@ export function ProfilePage({
                   disabled={savingDetails}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
               </div>
 
@@ -1231,7 +1231,7 @@ export function ProfilePage({
                 <button
                   type="submit"
                   disabled={savingDetails}
-                  className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {savingDetails && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                   <span>{savingDetails ? labels.savingDetailsBtn : labels.saveDetailsBtn}</span>
@@ -1240,8 +1240,8 @@ export function ProfilePage({
             </form>
 
             {/* Email section inside Personal details */}
-            <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-4 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 min-w-0">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <Mail className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" aria-hidden="true" />
@@ -1265,7 +1265,7 @@ export function ProfilePage({
                       setEmailError(null);
                       setEmailSuccess(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 inline-flex items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-sm font-semibold transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 inline-flex items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-sm font-semibold transition-colors cursor-pointer"
                   >
                     {labels.changeEmailBtn}
                   </button>
@@ -1275,30 +1275,30 @@ export function ProfilePage({
               {emailSuccess && (
                 <div
                   role="status"
-                  className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
+                  className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 min-w-0"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-                  <span>{emailSuccess}</span>
+                  <span className="min-w-0 flex-1 break-words">{emailSuccess}</span>
                 </div>
               )}
 
               {emailError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200"
+                  className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
                 >
                   <AlertCircle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
-                  <span>{emailError}</span>
+                  <span className="min-w-0 flex-1 break-words">{emailError}</span>
                 </div>
               )}
 
               {editingEmail && !emailConfigured && (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+                  className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-w-0"
                 >
                   <Mail className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-                  <span>{labels.emailNotConfiguredMsg}</span>
+                  <span className="min-w-0 flex-1 break-words">{labels.emailNotConfiguredMsg}</span>
                 </div>
               )}
 
@@ -1320,7 +1320,7 @@ export function ProfilePage({
                         disabled={sendingEmailOtp || !emailConfigured}
                         value={emailCurrentPassword}
                         onChange={(e) => setEmailCurrentPassword(e.target.value)}
-                        className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60"
+                        className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60"
                       />
                       <button
                         type="button"
@@ -1328,7 +1328,7 @@ export function ProfilePage({
                           showEmailPassword ? labels.hidePasswordAria : labels.showPasswordAria
                         }
                         onClick={() => setShowEmailPassword((prev) => !prev)}
-                        className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                        className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                       >
                         {showEmailPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1355,15 +1355,15 @@ export function ProfilePage({
                       value={newEmail}
                       onChange={(e) => setNewEmail(e.target.value)}
                       placeholder={labels.newEmailPlaceholder}
-                      className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60"
+                      className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                     <button
                       type="submit"
                       disabled={sendingEmailOtp || !emailConfigured}
-                      className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                      className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {sendingEmailOtp && (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1382,7 +1382,7 @@ export function ProfilePage({
                         setNewEmail("");
                         setEmailError(null);
                       }}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
                     >
                       {labels.cancelEmailChangeBtn}
                     </button>
@@ -1392,7 +1392,7 @@ export function ProfilePage({
 
               {editingEmail && emailOtpPending && (
                 <form onSubmit={handleConfirmEmailSubmit} className="space-y-4">
-                  <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
+                  <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 break-words">
                     {labels.emailOtpSentLabel.replace("{email}", emailMaskedTarget)}
                   </p>
 
@@ -1419,11 +1419,11 @@ export function ProfilePage({
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                     <button
                       type="submit"
                       disabled={verifyingEmailOtp || emailOtp.length !== 6}
-                      className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                      className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {verifyingEmailOtp && (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1437,7 +1437,7 @@ export function ProfilePage({
                       type="button"
                       disabled={sendingEmailOtp || verifyingEmailOtp || emailResendSeconds > 0}
                       onClick={() => void handleRequestEmailOtp()}
-                      className="min-h-[44px] px-3 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                      className="w-full sm:w-auto min-h-[44px] px-3 inline-flex items-center justify-center text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
                     >
                       {emailResendSeconds > 0
                         ? labels.resendCountdownLabel.replace("{seconds}", String(emailResendSeconds))
@@ -1455,7 +1455,7 @@ export function ProfilePage({
                         setEmailResendSeconds(0);
                         setEmailError(null);
                       }}
-                      className="min-h-[44px] px-3 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] px-3 inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
                     >
                       {labels.cancelEmailChangeBtn}
                     </button>
@@ -1466,10 +1466,10 @@ export function ProfilePage({
           </section>
 
           {/* Card 2: Password + Forgot password OTP flow */}
-          <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex items-center gap-2.5">
+          <section className="min-w-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <Lock className="w-5 h-5 text-zinc-500 dark:text-zinc-400 shrink-0" aria-hidden="true" />
-              <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50">
+              <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50 break-words">
                 {labels.passwordHeading}
               </h2>
             </div>
@@ -1477,20 +1477,20 @@ export function ProfilePage({
             {passwordSuccess && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
+                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 min-w-0"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-                <span>{passwordSuccess}</span>
+                <span className="min-w-0 flex-1 break-words">{passwordSuccess}</span>
               </div>
             )}
 
             {passwordError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200"
+                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
               >
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
-                <span>{passwordError}</span>
+                <span className="min-w-0 flex-1 break-words">{passwordError}</span>
               </div>
             )}
 
@@ -1512,13 +1512,13 @@ export function ProfilePage({
                       disabled={savingPassword}
                       value={pwCurrent}
                       onChange={(e) => setPwCurrent(e.target.value)}
-                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                     />
                     <button
                       type="button"
                       aria-label={showPwFields ? labels.hidePasswordAria : labels.showPasswordAria}
                       onClick={() => setShowPwFields((prev) => !prev)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                     >
                       {showPwFields ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1545,7 +1545,7 @@ export function ProfilePage({
                     disabled={savingPassword}
                     value={pwNew}
                     onChange={(e) => setPwNew(e.target.value)}
-                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
                 </div>
 
@@ -1565,9 +1565,9 @@ export function ProfilePage({
                     disabled={savingPassword}
                     value={pwConfirm}
                     onChange={(e) => setPwConfirm(e.target.value)}
-                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
-                  <div className="mt-2">
+                  <div className="mt-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -1575,7 +1575,7 @@ export function ProfilePage({
                         setPasswordSuccess(null);
                         setPwForgotStep("confirm");
                       }}
-                      className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
+                      className="min-h-[44px] sm:min-h-0 inline-flex items-center py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
                     >
                       {labels.forgotPasswordLink}
                     </button>
@@ -1586,7 +1586,7 @@ export function ProfilePage({
                   <button
                     type="submit"
                     disabled={savingPassword}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {savingPassword && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1604,23 +1604,23 @@ export function ProfilePage({
                 {!emailConfigured && (
                   <div
                     role="alert"
-                    className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+                    className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-w-0"
                   >
                     <Mail className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-                    <span>{labels.emailNotConfiguredMsg}</span>
+                    <span className="min-w-0 flex-1 break-words">{labels.emailNotConfiguredMsg}</span>
                   </div>
                 )}
 
-                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
                   {labels.forgotPwConfirmPrompt}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="button"
                     disabled={pwForgotBusy || !emailConfigured}
                     onClick={() => void handleRequestPwForgotOtp()}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {pwForgotBusy && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1635,7 +1635,7 @@ export function ProfilePage({
                       resetPwForgotFlow();
                       setPasswordError(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
                   >
                     {labels.cancelForgotBtn}
                   </button>
@@ -1645,11 +1645,11 @@ export function ProfilePage({
 
             {pwForgotStep === "verify_otp" && (
               <form onSubmit={handleVerifyPwForgotOtp} className="space-y-4">
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 min-w-0">
                   <Mail className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 break-words">
                     <span className="text-zinc-500 dark:text-zinc-400">{labels.otpSentToLabel} </span>
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono break-all">
                       {pwForgotMaskedEmail}
                     </span>
                   </div>
@@ -1678,11 +1678,11 @@ export function ProfilePage({
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="submit"
                     disabled={pwForgotBusy || pwForgotOtp.length !== 6}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {pwForgotBusy && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1694,7 +1694,7 @@ export function ProfilePage({
                     type="button"
                     disabled={pwForgotBusy || pwForgotResendSeconds > 0}
                     onClick={() => void handleRequestPwForgotOtp()}
-                    className="min-h-[44px] px-3 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto min-h-[44px] px-3 inline-flex items-center justify-center text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
                   >
                     {pwForgotResendSeconds > 0
                       ? labels.resendCountdownLabel.replace("{seconds}", String(pwForgotResendSeconds))
@@ -1708,7 +1708,7 @@ export function ProfilePage({
                       resetPwForgotFlow();
                       setPasswordError(null);
                     }}
-                    className="min-h-[44px] px-3 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-3 inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
                   >
                     {labels.cancelForgotBtn}
                   </button>
@@ -1719,7 +1719,7 @@ export function ProfilePage({
             {pwForgotStep === "new_value" && (
               <form
                 onSubmit={handleCompletePwForgot}
-                className="p-4 sm:p-5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-4"
+                className="p-4 sm:p-5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-4 min-w-0"
               >
                 <h3 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                   {labels.createNewPasswordBtn}
@@ -1742,7 +1742,7 @@ export function ProfilePage({
                       disabled={pwForgotBusy}
                       value={pwForgotNew}
                       onChange={(e) => setPwForgotNew(e.target.value)}
-                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                     />
                     <button
                       type="button"
@@ -1750,7 +1750,7 @@ export function ProfilePage({
                         showPwForgotFields ? labels.hidePasswordAria : labels.showPasswordAria
                       }
                       onClick={() => setShowPwForgotFields((prev) => !prev)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                     >
                       {showPwForgotFields ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1777,15 +1777,15 @@ export function ProfilePage({
                     disabled={pwForgotBusy}
                     value={pwForgotConfirm}
                     onChange={(e) => setPwForgotConfirm(e.target.value)}
-                    className="w-full min-h-[44px] h-11 px-3.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 px-3.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="submit"
                     disabled={pwForgotBusy}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {pwForgotBusy && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1802,7 +1802,7 @@ export function ProfilePage({
                       resetPwForgotFlow();
                       setPasswordError(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
                   >
                     {labels.cancelForgotBtn}
                   </button>
@@ -1813,13 +1813,13 @@ export function ProfilePage({
         </div>
 
         {/* RIGHT COLUMN */}
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {/* Card 3: API key */}
-          <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5">
+          <section className="min-w-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div className="flex items-center justify-between gap-3 flex-wrap min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <KeyRound className="w-5 h-5 text-zinc-500 dark:text-zinc-400 shrink-0" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50 break-words">
                   {labels.apiKeyHeading}
                 </h2>
               </div>
@@ -1841,27 +1841,27 @@ export function ProfilePage({
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
               {labels.apiKeyPrivacyNote}
             </p>
 
             {apiKeySuccess && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
+                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 min-w-0"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-                <span>{apiKeySuccess}</span>
+                <span className="min-w-0 flex-1 break-words">{apiKeySuccess}</span>
               </div>
             )}
 
             {apiKeyError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200"
+                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
               >
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
-                <span>{apiKeyError}</span>
+                <span className="min-w-0 flex-1 break-words">{apiKeyError}</span>
               </div>
             )}
 
@@ -1874,7 +1874,7 @@ export function ProfilePage({
                     setApiKeyError(null);
                     setApiKeySuccess(null);
                   }}
-                  className="min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-sm font-semibold transition-colors cursor-pointer"
+                  className="w-full sm:w-auto min-h-[44px] px-4 py-2 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-zinc-100 text-sm font-semibold transition-colors cursor-pointer"
                 >
                   <KeyRound className="w-4 h-4" aria-hidden="true" />
                   <span>{labels.editApiKeyBtn}</span>
@@ -1899,7 +1899,7 @@ export function ProfilePage({
                       value={apiKeyInput}
                       onChange={(e) => setApiKeyInput(e.target.value)}
                       placeholder={labels.apiKeyInputPlaceholder}
-                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm font-mono text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm font-mono text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                     />
                     <button
                       type="button"
@@ -1907,7 +1907,7 @@ export function ProfilePage({
                         showApiKeyInput ? labels.hidePasswordAria : labels.showPasswordAria
                       }
                       onClick={() => setShowApiKeyInput((prev) => !prev)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                     >
                       {showApiKeyInput ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1918,11 +1918,11 @@ export function ProfilePage({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="submit"
                     disabled={savingApiKey}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {savingApiKey && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1938,7 +1938,7 @@ export function ProfilePage({
                       setShowApiKeyInput(false);
                       setApiKeyError(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
                   >
                     {labels.cancelEditKeyBtn}
                   </button>
@@ -1948,11 +1948,11 @@ export function ProfilePage({
           </section>
 
           {/* Card 4: Setup code + Forgot setup code OTP flow */}
-          <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5">
+          <section className="min-w-0 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div className="flex items-center justify-between gap-3 flex-wrap min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <ShieldCheck className="w-5 h-5 text-zinc-500 dark:text-zinc-400 shrink-0" aria-hidden="true" />
-                <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                <h2 className="text-lg font-bold text-zinc-950 dark:text-zinc-50 break-words">
                   {labels.setupCodeHeading}
                 </h2>
               </div>
@@ -1974,27 +1974,27 @@ export function ProfilePage({
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
               {labels.setupCodePrivacyNote}
             </p>
 
             {setupCodeSuccess && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
+                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 min-w-0"
               >
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
-                <span>{setupCodeSuccess}</span>
+                <span className="min-w-0 flex-1 break-words">{setupCodeSuccess}</span>
               </div>
             )}
 
             {setupCodeError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200"
+                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
               >
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
-                <span>{setupCodeError}</span>
+                <span className="min-w-0 flex-1 break-words">{setupCodeError}</span>
               </div>
             )}
 
@@ -2016,7 +2016,7 @@ export function ProfilePage({
                       disabled={savingSetupCode}
                       value={setupCurrentPassword}
                       onChange={(e) => setSetupCurrentPassword(e.target.value)}
-                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                     />
                     <button
                       type="button"
@@ -2024,7 +2024,7 @@ export function ProfilePage({
                         showSetupFields ? labels.hidePasswordAria : labels.showPasswordAria
                       }
                       onClick={() => setShowSetupFields((prev) => !prev)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                     >
                       {showSetupFields ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -2052,7 +2052,7 @@ export function ProfilePage({
                     value={setupNewCode}
                     onChange={(e) => setSetupNewCode(e.target.value)}
                     placeholder={labels.setupCodePlaceholder}
-                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
                 </div>
 
@@ -2073,9 +2073,9 @@ export function ProfilePage({
                     value={setupConfirmCode}
                     onChange={(e) => setSetupConfirmCode(e.target.value)}
                     placeholder={labels.setupCodePlaceholder}
-                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
-                  <div className="mt-2">
+                  <div className="mt-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -2083,7 +2083,7 @@ export function ProfilePage({
                         setSetupCodeSuccess(null);
                         setSetupForgotStep("confirm");
                       }}
-                      className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
+                      className="min-h-[44px] sm:min-h-0 inline-flex items-center py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
                     >
                       {labels.forgotSetupCodeLink}
                     </button>
@@ -2094,7 +2094,7 @@ export function ProfilePage({
                   <button
                     type="submit"
                     disabled={savingSetupCode}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {savingSetupCode && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -2112,23 +2112,23 @@ export function ProfilePage({
                 {!emailConfigured && (
                   <div
                     role="alert"
-                    className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+                    className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-center gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-w-0"
                   >
                     <Mail className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-                    <span>{labels.emailNotConfiguredMsg}</span>
+                    <span className="min-w-0 flex-1 break-words">{labels.emailNotConfiguredMsg}</span>
                   </div>
                 )}
 
-                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
                   {labels.forgotSetupConfirmPrompt}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="button"
                     disabled={setupForgotBusy || !emailConfigured}
                     onClick={() => void handleRequestSetupForgotOtp()}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {setupForgotBusy && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -2143,7 +2143,7 @@ export function ProfilePage({
                       resetSetupForgotFlow();
                       setSetupCodeError(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
                   >
                     {labels.cancelForgotBtn}
                   </button>
@@ -2153,11 +2153,11 @@ export function ProfilePage({
 
             {setupForgotStep === "verify_otp" && (
               <form onSubmit={handleVerifySetupForgotOtp} className="space-y-4">
-                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 min-w-0">
                   <Mail className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 break-words">
                     <span className="text-zinc-500 dark:text-zinc-400">{labels.otpSentToLabel} </span>
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono break-all">
                       {setupForgotMaskedEmail}
                     </span>
                   </div>
@@ -2186,11 +2186,11 @@ export function ProfilePage({
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="submit"
                     disabled={setupForgotBusy || setupForgotOtp.length !== 6}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {setupForgotBusy && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -2202,7 +2202,7 @@ export function ProfilePage({
                     type="button"
                     disabled={setupForgotBusy || setupForgotResendSeconds > 0}
                     onClick={() => void handleRequestSetupForgotOtp()}
-                    className="min-h-[44px] px-3 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto min-h-[44px] px-3 inline-flex items-center justify-center text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
                   >
                     {setupForgotResendSeconds > 0
                       ? labels.resendCountdownLabel.replace(
@@ -2219,7 +2219,7 @@ export function ProfilePage({
                       resetSetupForgotFlow();
                       setSetupCodeError(null);
                     }}
-                    className="min-h-[44px] px-3 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-3 inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
                   >
                     {labels.cancelForgotBtn}
                   </button>
@@ -2230,7 +2230,7 @@ export function ProfilePage({
             {setupForgotStep === "new_value" && (
               <form
                 onSubmit={handleCompleteSetupForgot}
-                className="p-4 sm:p-5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-4"
+                className="p-4 sm:p-5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-4 min-w-0"
               >
                 <h3 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                   {labels.setupCodeNewCardTitle}
@@ -2254,7 +2254,7 @@ export function ProfilePage({
                       value={setupForgotNew}
                       onChange={(e) => setSetupForgotNew(e.target.value)}
                       placeholder={labels.setupCodePlaceholder}
-                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                      className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                     />
                     <button
                       type="button"
@@ -2262,7 +2262,7 @@ export function ProfilePage({
                         showSetupForgotFields ? labels.hidePasswordAria : labels.showPasswordAria
                       }
                       onClick={() => setShowSetupForgotFields((prev) => !prev)}
-                      className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                     >
                       {showSetupForgotFields ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -2290,15 +2290,15 @@ export function ProfilePage({
                     value={setupForgotConfirm}
                     onChange={(e) => setSetupForgotConfirm(e.target.value)}
                     placeholder={labels.setupCodePlaceholder}
-                    className="w-full min-h-[44px] h-11 px-3.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 px-3.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                   <button
                     type="submit"
                     disabled={setupForgotBusy}
-                    className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {setupForgotBusy && (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -2315,7 +2315,7 @@ export function ProfilePage({
                       resetSetupForgotFlow();
                       setSetupCodeError(null);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-colors cursor-pointer"
                   >
                     {labels.cancelForgotBtn}
                   </button>
@@ -2325,25 +2325,25 @@ export function ProfilePage({
           </section>
 
           {/* Card 5: Danger zone */}
-          <section className="bg-red-50/40 dark:bg-red-950/20 border border-red-300 dark:border-red-900/70 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex items-center gap-2.5">
+          <section className="min-w-0 bg-red-50/40 dark:bg-red-950/20 border border-red-300 dark:border-red-900/70 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
-              <h2 className="text-lg font-bold text-red-950 dark:text-red-100">
+              <h2 className="text-lg font-bold text-red-950 dark:text-red-100 break-words">
                 {labels.dangerHeading}
               </h2>
             </div>
 
-            <p className="text-xs sm:text-sm text-red-900/90 dark:text-red-200/90 leading-relaxed">
+            <p className="text-xs sm:text-sm text-red-900/90 dark:text-red-200/90 leading-relaxed break-words">
               {labels.dangerDescription}
             </p>
 
             {deleteError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-red-100 dark:bg-red-950/60 border border-red-300 dark:border-red-800 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200"
+                className="p-3 rounded-xl bg-red-100 dark:bg-red-950/60 border border-red-300 dark:border-red-800 flex items-center gap-2 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
               >
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0" aria-hidden="true" />
-                <span>{deleteError}</span>
+                <span className="min-w-0 flex-1 break-words">{deleteError}</span>
               </div>
             )}
 
@@ -2364,7 +2364,7 @@ export function ProfilePage({
                     disabled={deletingAccount}
                     value={deletePassword}
                     onChange={(e) => setDeletePassword(e.target.value)}
-                    className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-white dark:bg-zinc-950 border border-red-300 dark:border-red-800 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                    className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-white dark:bg-zinc-950 border border-red-300 dark:border-red-800 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                   />
                   <button
                     type="button"
@@ -2372,7 +2372,7 @@ export function ProfilePage({
                       showDeletePassword ? labels.hidePasswordAria : labels.showPasswordAria
                     }
                     onClick={() => setShowDeletePassword((prev) => !prev)}
-                    className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                   >
                     {showDeletePassword ? (
                       <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -2399,7 +2399,7 @@ export function ProfilePage({
                   value={deleteConfirmText}
                   onChange={(e) => setDeleteConfirmText(e.target.value)}
                   placeholder={labels.deleteConfirmPlaceholder}
-                  className="w-full min-h-[44px] h-11 px-3.5 bg-white dark:bg-zinc-950 border border-red-300 dark:border-red-800 rounded-xl text-sm font-mono text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 px-3.5 bg-white dark:bg-zinc-950 border border-red-300 dark:border-red-800 rounded-xl text-base sm:text-sm font-mono text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
               </div>
 
@@ -2407,7 +2407,7 @@ export function ProfilePage({
                 <button
                   type="submit"
                   disabled={deletingAccount}
-                  className="min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {deletingAccount ? (
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

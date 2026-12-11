@@ -2653,11 +2653,11 @@ export default function App() {
         ref={headerRef}
         className="safe-header sticky top-0 z-30 bg-zinc-50/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800"
       >
-        <div className="w-full px-4 md:px-6 lg:px-10 xl:px-12 h-16 flex items-center justify-between gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
+        <div className="w-full px-3 min-[360px]:px-4 md:px-6 lg:px-10 xl:px-12 h-16 flex items-center justify-between gap-1.5 min-[360px]:gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-4">
           <Link
             to="/"
             onClick={resetHomeWorkspace}
-            className="lg:justify-self-start inline-flex items-center min-h-[44px] lg:min-h-0 text-[15px] min-[360px]:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 hover:text-red-600 dark:hover:text-red-400 transition-colors whitespace-nowrap shrink-0"
+            className="lg:justify-self-start inline-flex items-center min-h-[44px] lg:min-h-0 text-[15px] min-[375px]:text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50 hover:text-red-600 dark:hover:text-red-400 transition-colors whitespace-nowrap shrink-0"
           >
             HinglishTube
           </Link>
@@ -2682,7 +2682,7 @@ export default function App() {
           </nav>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-1 sm:gap-2 lg:justify-self-end min-w-0 max-w-full">
+          <div className="flex items-center gap-1 min-[375px]:gap-1.5 sm:gap-2 lg:justify-self-end min-w-0 max-w-full">
             {/* Desktop Owner Access Toggle Chip (only for logged-in owner) */}
             {ownerSession.loggedIn ? (
               <button
@@ -2737,7 +2737,11 @@ export default function App() {
               onClick={() => setApiKeyModalOpen(true)}
               aria-label={t.nav.apiKeyBtnAria}
               title={t.nav.apiKeyBtnAria}
-              className="relative min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2.5 sm:px-3 py-1.5 lg:py-1.5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className={`relative ${
+                ownerSession.loggedIn
+                  ? "hidden min-[440px]:inline-flex"
+                  : "hidden min-[360px]:inline-flex"
+              } min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2.5 sm:px-3 py-1.5 lg:py-1.5 items-center justify-center gap-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer`}
             >
               <KeyRound className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{t.nav.apiKeyBtn}</span>
@@ -2759,7 +2763,7 @@ export default function App() {
                 type="button"
                 aria-pressed={uiLang === "en"}
                 onClick={() => setUiLang("en")}
-                className={`min-w-[36px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2 lg:px-2.5 lg:py-1 inline-flex items-center justify-center text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                className={`min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2 lg:px-2.5 lg:py-1 inline-flex items-center justify-center text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   uiLang === "en"
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-2xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
@@ -2777,7 +2781,7 @@ export default function App() {
                 type="button"
                 aria-pressed={uiLang === "hi"}
                 onClick={() => setUiLang("hi")}
-                className={`min-w-[36px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2 lg:px-2.5 lg:py-1 inline-flex items-center justify-center text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                className={`min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2 lg:px-2.5 lg:py-1 inline-flex items-center justify-center text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                   uiLang === "hi"
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-2xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
@@ -2793,7 +2797,7 @@ export default function App() {
               onClick={() => setIsDark((prev) => !prev)}
               aria-label={isDark ? t.nav.toggleThemeLight : t.nav.toggleThemeDark}
               title={isDark ? t.nav.toggleThemeLight : t.nav.toggleThemeDark}
-              className="w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] lg:w-9 lg:h-9 lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
             >
               {isDark ? (
                 <Moon className="w-5 h-5 lg:w-4 lg:h-4" aria-hidden="true" />
@@ -2808,7 +2812,7 @@ export default function App() {
                 to="/profile"
                 aria-label={t.nav.ownerAvatarAria}
                 title={ownerSession.owner.name}
-                className="w-10 h-10 lg:w-9 lg:h-9 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold inline-flex items-center justify-center transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                className="hidden min-[360px]:inline-flex w-11 h-11 min-w-[44px] min-h-[44px] lg:w-9 lg:h-9 lg:min-w-0 lg:min-h-0 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold items-center justify-center transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
               >
                 {ownerInitials}
               </Link>
@@ -2821,7 +2825,7 @@ export default function App() {
               aria-controls="mobile-nav-menu"
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+              className="lg:hidden w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -2869,6 +2873,15 @@ export default function App() {
               >
                 {t.nav.faq}
               </NavLink>
+              {ownerSession.loggedIn && ownerSession.owner && (
+                <NavLink
+                  to="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={mobileNavLinkClass}
+                >
+                  {t.nav.ownerAvatarAria}
+                </NavLink>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -2904,7 +2917,7 @@ export default function App() {
                 : t.nav.ownerAccessOffAria
             }
             onClick={() => void handleToggleOwnerAccess()}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
               ownerSession.ownerAccessEnabled
                 ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-900 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50"
                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300/80 dark:border-zinc-700 hover:bg-zinc-200/80 dark:hover:bg-zinc-700"
@@ -2931,7 +2944,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setApiKeyModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-900 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-900 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 transition-colors cursor-pointer"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
             <span>
@@ -2944,7 +2957,7 @@ export default function App() {
         </div>
       ) : null}
 
-      <main className="flex-1 w-full min-w-0">
+      <main className="flex-1 w-full min-w-0 overflow-x-hidden">
         <Routes>
           <Route
             path="/"
@@ -3006,14 +3019,14 @@ export default function App() {
                     </div>
 
                     {/* Independent Notes Language Selector */}
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="w-full sm:w-auto flex flex-col min-[375px]:flex-row min-[375px]:items-center min-[375px]:justify-between sm:justify-start gap-2 min-[375px]:gap-2.5">
                       <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                         {t.home.notesLanguageLabel}
                       </span>
                       <div
                         role="group"
                         aria-label={t.home.notesLanguageLabel}
-                        className="inline-flex items-center p-0.5 rounded-lg bg-zinc-200/75 dark:bg-zinc-800 border border-zinc-300/60 dark:border-zinc-700"
+                        className="w-full min-[375px]:w-auto grid grid-cols-2 sm:inline-flex items-center p-0.5 rounded-lg bg-zinc-200/75 dark:bg-zinc-800 border border-zinc-300/60 dark:border-zinc-700"
                       >
                         <button
                           type="button"
@@ -3321,22 +3334,22 @@ export default function App() {
                           {activeRun.error.message}
                         </p>
                         {activeRun.error.isOwnerAccessDisabled && ownerSession.loggedIn && (
-                          <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                          <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
                             <button
                               type="button"
                               onClick={() => void handleToggleOwnerAccess(true)}
-                              className="min-h-[44px] lg:min-h-0 px-3.5 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+                              className="w-full sm:w-auto min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
                             >
                               <span>{t.home.turnOnOwnerAccessBtn}</span>
                             </button>
                           </div>
                         )}
                         {activeRun.error.isOwnerKeyInvalid && ownerSession.loggedIn && (
-                          <div className="mt-3 flex flex-wrap items-center gap-3">
+                          <div className="mt-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
                             <button
                               type="button"
                               onClick={() => navigate("/profile")}
-                              className="min-h-[44px] lg:min-h-0 px-3.5 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
+                              className="w-full sm:w-auto min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
                             >
                               <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{t.home.goToProfileBtn}</span>
@@ -3348,7 +3361,7 @@ export default function App() {
                           (activeRun.error.needsApiKeyAction ||
                             activeRun.error.canRetry ||
                             activeRun.error.debugDetail) && (
-                          <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                          <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
                             {activeRun.error.canRetry && (
                               <button
                                 type="button"
@@ -3373,7 +3386,7 @@ export default function App() {
                                     });
                                   }
                                 }}
-                                className="min-h-[44px] lg:min-h-0 px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                                className="w-full sm:w-auto min-h-[44px] lg:min-h-0 px-3 py-2 lg:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                               >
                                 <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{t.home.tryAgainBtn}</span>
@@ -3383,7 +3396,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => setApiKeyModalOpen(true)}
-                                className="min-h-[44px] lg:min-h-0 px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
+                                className="w-full sm:w-auto min-h-[44px] lg:min-h-0 px-3 py-2 lg:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
                               >
                                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{t.home.openApiKeyBtn}</span>
@@ -3406,7 +3419,7 @@ export default function App() {
                                     }));
                                   }
                                 }}
-                                className="min-h-[44px] lg:min-h-0 inline-flex items-center text-xs font-medium text-red-800/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-100 underline underline-offset-2 cursor-pointer"
+                                className="min-h-[44px] lg:min-h-0 inline-flex items-center self-start sm:self-auto px-1 -ml-1 sm:ml-0 sm:px-0 text-xs font-medium text-red-800/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-100 underline underline-offset-2 cursor-pointer"
                               >
                                 {activeRun.showDebugDetail
                                   ? t.home.technicalDetailsHide
@@ -3677,11 +3690,11 @@ export default function App() {
                         {t.home.savedHeading}
                       </h2>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         {history.length > 1 && (
                           <Link
                             to="/saved"
-                            className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 px-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors"
+                            className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors"
                           >
                             <span>{t.home.seeAll}</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -3690,7 +3703,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setConfirmAction({ type: "clear_all" })}
-                          className="inline-flex items-center min-h-[44px] lg:min-h-0 px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
                         >
                           {t.home.clearAll}
                         </button>

@@ -8,8 +8,8 @@ interface NotFoundPageProps {
 
 export function NotFoundPage({ t }: NotFoundPageProps) {
   return (
-    <div className="w-full px-4 md:px-6 lg:px-12 py-16 md:py-24 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-10 text-center shadow-2xs space-y-4">
+    <div className="w-full px-4 md:px-6 lg:px-12 py-16 md:py-24 flex items-center justify-center min-w-0">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-10 text-center shadow-2xs space-y-4 min-w-0">
         <p className="font-mono text-sm font-semibold text-red-600 dark:text-red-400 tracking-wider">
           404
         </p>

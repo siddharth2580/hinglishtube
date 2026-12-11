@@ -16,7 +16,7 @@ export function FaqPage({ t }: { t: TranslationContent }) {
             {t.faq.badgeLabel}
           </span>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.1] text-balance break-words">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 leading-[1.1] text-balance break-words">
             {t.faq.pageTitle}
           </h1>
 

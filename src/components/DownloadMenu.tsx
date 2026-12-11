@@ -15,6 +15,7 @@ interface DownloadMenuProps {
   onToast?: (message: string, tone?: "default" | "error") => void;
   align?: "left" | "right";
   compact?: boolean;
+  fullWidthOnMobile?: boolean;
 }
 
 export function DownloadMenu({
@@ -23,6 +24,7 @@ export function DownloadMenu({
   onToast,
   align = "left",
   compact = false,
+  fullWidthOnMobile = false,
 }: DownloadMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -71,7 +73,12 @@ export function DownloadMenu({
   };
 
   return (
-    <div ref={containerRef} className="relative inline-block no-print">
+    <div
+      ref={containerRef}
+      className={`relative no-print ${
+        fullWidthOnMobile ? "w-full sm:w-auto sm:inline-block" : "inline-block"
+      }`}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -81,6 +88,8 @@ export function DownloadMenu({
           setOpen((prev) => !prev);
         }}
         className={`inline-flex items-center justify-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${
+          fullWidthOnMobile ? "w-full sm:w-auto" : ""
+        } ${
           compact
             ? "min-h-[44px] lg:min-h-[34px] px-3 py-1.5 text-xs"
             : "min-h-[44px] lg:min-h-0 px-4 lg:px-3.5 py-2 text-xs"
@@ -101,7 +110,9 @@ export function DownloadMenu({
           role="menu"
           className={`absolute ${
             align === "right" ? "right-0" : "left-0"
-          } mt-1.5 w-52 max-w-[calc(100vw-2rem)] z-40 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg py-1.5`}
+          } mt-1.5 ${
+            fullWidthOnMobile ? "w-full sm:w-52" : "w-52"
+          } max-w-[calc(100vw-2rem)] z-40 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg py-1.5`}
         >
           <button
             type="button"

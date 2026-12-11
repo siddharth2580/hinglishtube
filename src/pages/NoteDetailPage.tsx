@@ -54,24 +54,24 @@ export function NoteDetailPage({
 
   if (!note) {
     return (
-      <div className="w-full px-4 md:px-6 lg:px-12 pt-8 md:pt-12 pb-12 md:pb-16 lg:pb-24">
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 lg:p-12 max-w-2xl space-y-4">
+      <div className="w-full px-4 md:px-6 lg:px-12 pt-8 md:pt-12 pb-12 md:pb-16 lg:pb-24 min-w-0">
+        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 lg:p-12 max-w-2xl space-y-4 min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-zinc-50 break-words">
             {t.detailPage.notFoundTitle}
           </h1>
           <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
             {t.detailPage.notFoundBody}
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-2">
             <Link
               to="/saved"
-              className="inline-flex items-center justify-center min-h-[44px] lg:min-h-0 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] lg:min-h-0 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
             >
               {t.detailPage.goSaved}
             </Link>
             <Link
               to="/"
-              className="inline-flex items-center justify-center min-h-[44px] lg:min-h-0 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] lg:min-h-0 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl transition-colors"
             >
               {t.detailPage.goHome}
             </Link>
@@ -183,7 +183,7 @@ export function NoteDetailPage({
             )}
 
             {note.isPartial && (
-              <div className="pt-1 flex flex-wrap items-center gap-2.5">
+              <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
                 <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 break-words">
                   {t.detailPage.partialStoppedBadge
                     .replace(
@@ -202,7 +202,7 @@ export function NoteDetailPage({
                   <button
                     type="button"
                     onClick={() => onContinuePartial(note)}
-                    className="no-print inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                    className="no-print w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     <span>{t.detailPage.continueBtn}</span>
@@ -212,11 +212,11 @@ export function NoteDetailPage({
             )}
           </div>
 
-          <div className="no-print flex flex-wrap items-center gap-2.5">
+          <div className="no-print flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
@@ -236,12 +236,13 @@ export function NoteDetailPage({
               labels={t.exportMenu}
               onToast={onToast}
               align="left"
+              fullWidthOnMobile
             />
 
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
               <span>{t.exportMenu.shareButton}</span>
@@ -252,7 +253,7 @@ export function NoteDetailPage({
                 href={note.canonicalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors"
               >
                 <span>{t.notesCard.watchOnYoutube}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
@@ -352,8 +353,8 @@ export function NoteDetailPage({
                         const isRetrying = chunk.status === "retrying";
                         return (
                           <div key={chunk.index} className="py-5 first:pt-0 last:pb-0 min-w-0">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                              <h3 className="text-base font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                            <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
+                              <h3 className="text-base font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 break-words min-w-0">
                                 {rangeHeading}
                               </h3>
                               {onRetryChunk && (
@@ -361,7 +362,7 @@ export function NoteDetailPage({
                                   type="button"
                                   disabled={isRetrying}
                                   onClick={() => onRetryChunk(note, chunk.index)}
-                                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 disabled:bg-red-400 rounded-lg transition-colors cursor-pointer"
+                                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 disabled:bg-red-400 rounded-lg transition-colors shrink-0 cursor-pointer"
                                 >
                                   {isRetrying ? (
                                     <>
@@ -377,9 +378,9 @@ export function NoteDetailPage({
                                 </button>
                               )}
                             </div>
-                            <div className="mt-3 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg flex items-start gap-2.5 text-xs text-red-900 dark:text-red-200">
+                            <div className="mt-3 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg flex items-start gap-2.5 text-xs text-red-900 dark:text-red-200 min-w-0">
                               <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
-                              <span className="min-w-0 break-words">
+                              <span className="flex-1 min-w-0 break-words">
                                 {chunk.error || t.notesCard.failedSegmentFallback}
                               </span>
                             </div>
@@ -390,7 +391,7 @@ export function NoteDetailPage({
                       return (
                         <div key={chunk.index} className="py-6 first:pt-0 last:pb-0 space-y-4 min-w-0">
                           <div className="flex flex-wrap items-baseline justify-between gap-2 min-w-0">
-                            <h3 className="text-base font-semibold font-mono tabular-nums text-red-600 dark:text-red-400">
+                            <h3 className="text-base font-semibold font-mono tabular-nums text-red-600 dark:text-red-400 break-words min-w-0">
                               {rangeHeading}
                             </h3>
                             <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">

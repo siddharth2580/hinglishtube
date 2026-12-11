@@ -178,7 +178,7 @@ export function OwnerPortalPage({
 
   if (checkingPortal) {
     return (
-      <div className="w-full px-4 md:px-6 lg:px-12 py-24 flex items-center justify-center">
+      <div className="w-full px-4 md:px-6 lg:px-12 py-24 flex items-center justify-center min-w-0">
         <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" aria-hidden="true" />
       </div>
     );
@@ -672,12 +672,12 @@ export function OwnerPortalPage({
   if (ownerSession.loggedIn && ownerSession.owner) {
     const owner = ownerSession.owner;
     return (
-      <div className="w-full px-4 md:px-6 lg:px-12 py-12 md:py-16 flex items-center justify-center">
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="w-full px-4 md:px-6 lg:px-12 py-12 md:py-16 flex items-center justify-center min-w-0">
+        <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xs space-y-6 min-w-0">
           {successMsg && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-start gap-2.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
+              className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-start gap-2.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 min-w-0"
             >
               <CheckCircle2
                 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
@@ -687,14 +687,14 @@ export function OwnerPortalPage({
             </div>
           )}
 
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-12 h-12 rounded-full bg-red-600 text-white font-semibold text-base flex items-center justify-center shrink-0">
               {getOwnerInitials(owner.name, owner.username)}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{labels.loggedInHeading}</span>
+                <span className="truncate">{labels.loggedInHeading}</span>
               </p>
               <h1 className="text-lg font-bold text-zinc-950 dark:text-zinc-50 truncate">
                 {owner.name}
@@ -705,12 +705,12 @@ export function OwnerPortalPage({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-words">
                 {labels.ownerAccessToggleLabel}
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 break-words">
                 {ownerSession.ownerAccessEnabled ? t.nav.ownerOnBadge : t.nav.ownerOffBadge}
               </p>
             </div>
@@ -725,7 +725,7 @@ export function OwnerPortalPage({
                   setTogglingAccess(false);
                 }
               }}
-              className={`min-h-[40px] px-4 py-1.5 inline-flex items-center gap-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-60 ${
+              className={`w-full sm:w-auto min-h-[44px] px-4 py-1.5 inline-flex items-center justify-center gap-2 rounded-full text-xs font-semibold border transition-colors shrink-0 cursor-pointer disabled:opacity-60 ${
                 ownerSession.ownerAccessEnabled
                   ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800"
                   : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
@@ -799,13 +799,13 @@ export function OwnerPortalPage({
         : labels.subtitle;
 
   return (
-    <div className="w-full px-4 md:px-6 lg:px-12 py-12 md:py-16 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+    <div className="w-full px-4 md:px-6 lg:px-12 py-12 md:py-16 flex items-center justify-center min-w-0">
+      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-8 shadow-xs space-y-5 min-w-0">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 break-words">
             {cardHeading}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
             {cardSubtitle}
           </p>
         </div>
@@ -824,7 +824,7 @@ export function OwnerPortalPage({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className={`min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+              className={`min-h-[44px] px-3 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                 view === "login"
                   ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-2xs"
                   : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
@@ -842,7 +842,7 @@ export function OwnerPortalPage({
                   setErrorMsg(null);
                   setSuccessMsg(null);
                 }}
-                className={`min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                   view === "create"
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-2xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
@@ -857,7 +857,7 @@ export function OwnerPortalPage({
         {successMsg && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-start gap-2.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200"
+            className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-start gap-2.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 min-w-0"
           >
             <CheckCircle2
               className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
@@ -870,7 +870,7 @@ export function OwnerPortalPage({
         {errorMsg && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-start gap-2.5 text-xs sm:text-sm text-red-900 dark:text-red-200"
+            className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-start gap-2.5 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
           >
             <AlertCircle
               className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5"
@@ -898,7 +898,7 @@ export function OwnerPortalPage({
                 value={loginUsername}
                 onChange={(e) => setLoginUsername(e.target.value)}
                 placeholder={labels.usernamePlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
             </div>
 
@@ -919,13 +919,13 @@ export function OwnerPortalPage({
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder={labels.passwordPlaceholder}
-                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
                 <button
                   type="button"
                   aria-label={showLoginPassword ? labels.hidePasswordAria : labels.showPasswordAria}
                   onClick={() => setShowLoginPassword((prev) => !prev)}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   {showLoginPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -934,7 +934,7 @@ export function OwnerPortalPage({
                   )}
                 </button>
               </div>
-              <div className="mt-2">
+              <div className="mt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -944,7 +944,7 @@ export function OwnerPortalPage({
                     setErrorMsg(null);
                     setSuccessMsg(null);
                   }}
-                  className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
+                  className="min-h-[44px] sm:min-h-0 inline-flex items-center py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
                 >
                   {labels.forgotPasswordLink}
                 </button>
@@ -992,7 +992,7 @@ export function OwnerPortalPage({
                 value={regName}
                 onChange={(e) => setRegName(e.target.value)}
                 placeholder={labels.namePlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
             </div>
 
@@ -1012,7 +1012,7 @@ export function OwnerPortalPage({
                 value={regUsername}
                 onChange={(e) => setRegUsername(e.target.value)}
                 placeholder={labels.usernamePlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
             </div>
 
@@ -1033,7 +1033,7 @@ export function OwnerPortalPage({
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder={labels.emailPlaceholder}
-                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
               </div>
 
@@ -1053,7 +1053,7 @@ export function OwnerPortalPage({
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
                   placeholder={labels.phonePlaceholder}
-                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
               </div>
             </div>
@@ -1076,13 +1076,13 @@ export function OwnerPortalPage({
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder={labels.passwordPlaceholder}
-                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
                 <button
                   type="button"
                   aria-label={showRegPassword ? labels.hidePasswordAria : labels.showPasswordAria}
                   onClick={() => setShowRegPassword((prev) => !prev)}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   {showRegPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1110,7 +1110,7 @@ export function OwnerPortalPage({
                 value={regConfirmPassword}
                 onChange={(e) => setRegConfirmPassword(e.target.value)}
                 placeholder={labels.confirmPasswordPlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
             </div>
 
@@ -1130,9 +1130,9 @@ export function OwnerPortalPage({
                 value={regSetupCode}
                 onChange={(e) => setRegSetupCode(e.target.value)}
                 placeholder={labels.setupCodePlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
-              <div className="mt-2">
+              <div className="mt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -1145,7 +1145,7 @@ export function OwnerPortalPage({
                     resetSetupForgotFlow();
                     setView("forgot_setup");
                   }}
-                  className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
+                  className="min-h-[44px] sm:min-h-0 inline-flex items-center py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline cursor-pointer text-left"
                 >
                   {labels.forgotSetupCodeLink}
                 </button>
@@ -1170,13 +1170,13 @@ export function OwnerPortalPage({
                     value={regGeminiKey}
                     onChange={(e) => setRegGeminiKey(e.target.value)}
                     placeholder={labels.geminiKeyPlaceholder}
-                    className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 font-mono"
+                    className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 font-mono"
                   />
                   <button
                     type="button"
                     aria-label={showRegGeminiKey ? labels.hidePasswordAria : labels.showPasswordAria}
                     onClick={() => setShowRegGeminiKey((prev) => !prev)}
-                    className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                   >
                     {showRegGeminiKey ? (
                       <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1204,10 +1204,10 @@ export function OwnerPortalPage({
             {!emailConfigured && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+                className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-w-0"
               >
                 <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <span className="flex-1 min-w-0 leading-relaxed">{labels.emailNotConfiguredMsg}</span>
+                <span className="flex-1 min-w-0 break-words leading-relaxed">{labels.emailNotConfiguredMsg}</span>
               </div>
             )}
 
@@ -1227,7 +1227,7 @@ export function OwnerPortalPage({
                 value={forgotIdentifier}
                 onChange={(e) => setForgotIdentifier(e.target.value)}
                 placeholder={labels.identifierPlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60"
               />
             </div>
 
@@ -1249,7 +1249,7 @@ export function OwnerPortalPage({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className="w-full min-h-[40px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
             >
               {labels.backToLoginLink}
             </button>
@@ -1258,11 +1258,11 @@ export function OwnerPortalPage({
 
         {view === "forgot" && forgotStep === "verify_otp" && (
           <form onSubmit={handleVerifyForgotOtpSubmit} className="space-y-4">
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 min-w-0">
               <Mail className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <span className="text-zinc-500 dark:text-zinc-400">{labels.otpSentToLabel} </span>
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono break-all">
                   {forgotMaskedEmail}
                 </span>
               </div>
@@ -1300,12 +1300,12 @@ export function OwnerPortalPage({
               <span>{submitting ? labels.verifyingOtpBtn : labels.verifyOtpBtn}</span>
             </button>
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
                 disabled={submitting || resendingOtp || forgotResendSeconds > 0}
                 onClick={() => void handleRequestForgotOtp(true)}
-                className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-[44px] inline-flex items-center px-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
               >
                 {forgotResendSeconds > 0
                   ? labels.resendCountdownLabel.replace("{seconds}", String(forgotResendSeconds))
@@ -1321,7 +1321,7 @@ export function OwnerPortalPage({
                   setErrorMsg(null);
                   setSuccessMsg(null);
                 }}
-                className="text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center px-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
               >
                 {labels.backToLoginLink}
               </button>
@@ -1349,13 +1349,13 @@ export function OwnerPortalPage({
                   value={resetNewPassword}
                   onChange={(e) => setResetNewPassword(e.target.value)}
                   placeholder={labels.passwordPlaceholder}
-                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
                 <button
                   type="button"
                   aria-label={showResetPassword ? labels.hidePasswordAria : labels.showPasswordAria}
                   onClick={() => setShowResetPassword((prev) => !prev)}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   {showResetPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1383,7 +1383,7 @@ export function OwnerPortalPage({
                 value={resetConfirmPassword}
                 onChange={(e) => setResetConfirmPassword(e.target.value)}
                 placeholder={labels.confirmPasswordPlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
             </div>
 
@@ -1405,7 +1405,7 @@ export function OwnerPortalPage({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className="w-full min-h-[40px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
             >
               {labels.backToLoginLink}
             </button>
@@ -1417,10 +1417,10 @@ export function OwnerPortalPage({
             {!emailConfigured && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+                className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200 min-w-0"
               >
                 <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <span className="flex-1 min-w-0 leading-relaxed">{labels.emailNotConfiguredMsg}</span>
+                <span className="flex-1 min-w-0 break-words leading-relaxed">{labels.emailNotConfiguredMsg}</span>
               </div>
             )}
 
@@ -1443,7 +1443,7 @@ export function OwnerPortalPage({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className="w-full min-h-[40px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
             >
               {ownerExists ? labels.backToLoginLink : labels.backToCreateAccountLink}
             </button>
@@ -1452,11 +1452,11 @@ export function OwnerPortalPage({
 
         {view === "forgot_setup" && setupForgotStep === "verify_otp" && (
           <form onSubmit={handleVerifySetupForgotOtpSubmit} className="space-y-4">
-            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+            <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 min-w-0">
               <Mail className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <span className="text-zinc-500 dark:text-zinc-400">{labels.otpSentToLabel} </span>
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono">
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono break-all">
                   {setupForgotMaskedEmail}
                 </span>
               </div>
@@ -1494,12 +1494,12 @@ export function OwnerPortalPage({
               <span>{submitting ? labels.verifyingOtpBtn : labels.verifyOtpBtn}</span>
             </button>
 
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
                 disabled={submitting || resendingOtp || setupForgotResendSeconds > 0}
                 onClick={() => void handleRequestSetupForgotOtp(true)}
-                className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-[44px] inline-flex items-center px-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:text-zinc-400 dark:disabled:text-zinc-500 disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
               >
                 {setupForgotResendSeconds > 0
                   ? labels.resendCountdownLabel.replace(
@@ -1518,7 +1518,7 @@ export function OwnerPortalPage({
                   setErrorMsg(null);
                   setSuccessMsg(null);
                 }}
-                className="text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center px-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
               >
                 {ownerExists ? labels.backToLoginLink : labels.backToCreateAccountLink}
               </button>
@@ -1546,7 +1546,7 @@ export function OwnerPortalPage({
                   value={resetNewSetupCode}
                   onChange={(e) => setResetNewSetupCode(e.target.value)}
                   placeholder={labels.newSetupCodePlaceholder}
-                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                  className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                 />
                 <button
                   type="button"
@@ -1554,7 +1554,7 @@ export function OwnerPortalPage({
                     showResetSetupCode ? labels.hidePasswordAria : labels.showPasswordAria
                   }
                   onClick={() => setShowResetSetupCode((prev) => !prev)}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   {showResetSetupCode ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1582,7 +1582,7 @@ export function OwnerPortalPage({
                 value={resetConfirmSetupCode}
                 onChange={(e) => setResetConfirmSetupCode(e.target.value)}
                 placeholder={labels.confirmSetupCodePlaceholder}
-                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
+                className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
               />
             </div>
 
@@ -1604,7 +1604,7 @@ export function OwnerPortalPage({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className="w-full min-h-[40px] text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer"
             >
               {ownerExists ? labels.backToLoginLink : labels.backToCreateAccountLink}
             </button>

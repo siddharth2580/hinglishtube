@@ -321,7 +321,7 @@ export function ApiKeyModal({
                 setShowTechnicalDetails(false);
                 setQuotaWarningMsg(null);
               }}
-              className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-colors cursor-pointer"
+              className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm text-zinc-950 dark:text-zinc-50 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-colors cursor-pointer"
             >
               {AI_PROVIDER_OPTIONS.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -330,7 +330,7 @@ export function ApiKeyModal({
               ))}
             </select>
             {!selectedProviderMeta.supportsShortVideoUrl && (
-              <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+              <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed break-words">
                 {t.longModeOnlyHint}
               </p>
             )}
@@ -359,7 +359,7 @@ export function ApiKeyModal({
                   setQuotaWarningMsg(null);
                 }}
                 placeholder={selectedProviderMeta.placeholder}
-                className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm font-mono text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-colors"
+                className="w-full min-h-[44px] h-11 pl-3.5 pr-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base sm:text-sm font-mono text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-colors"
               />
               <button
                 type="button"
@@ -374,7 +374,7 @@ export function ApiKeyModal({
                 )}
               </button>
             </div>
-            <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-1">
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-x-1">
               <span>
                 {t.helperPrefix.replace("{provider}", selectedProviderMeta.label)}
               </span>
@@ -382,7 +382,7 @@ export function ApiKeyModal({
                 href={selectedProviderMeta.keyHelpUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-red-600 dark:text-red-400 hover:underline underline-offset-2"
+                className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 py-1 font-medium text-red-600 dark:text-red-400 hover:underline underline-offset-2"
               >
                 <span>{t.getKeyLinkText}</span>
                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -390,17 +390,17 @@ export function ApiKeyModal({
             </p>
           </div>
 
-          <label className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
+          <label className="flex items-start gap-3 min-h-[44px] py-1 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={remember}
               disabled={verifying}
               onChange={(e) => setRemember(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-zinc-600 text-red-600 focus:ring-red-600 cursor-pointer"
+              className="mt-0.5 w-5 h-5 sm:w-4 sm:h-4 shrink-0 rounded border-zinc-300 dark:border-zinc-600 text-red-600 focus:ring-red-600 cursor-pointer"
             />
-            <span className="leading-snug">
+            <span className="leading-snug min-w-0">
               <span className="font-medium block">{t.rememberLabel}</span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="text-xs text-zinc-500 dark:text-zinc-400 break-words">
                 {t.rememberSubtext}
               </span>
             </span>
@@ -409,7 +409,7 @@ export function ApiKeyModal({
           {errorMsg && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-start gap-2.5 text-xs sm:text-sm text-red-900 dark:text-red-200"
+              className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 flex items-start gap-2.5 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
             >
               <AlertCircle
                 className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5"
@@ -418,16 +418,16 @@ export function ApiKeyModal({
               <div className="flex-1 min-w-0">
                 <p className="break-words leading-relaxed">{errorMsg}</p>
                 {technicalDetail && (
-                  <div className="mt-1.5">
+                  <div className="mt-1">
                     <button
                       type="button"
                       onClick={() => setShowTechnicalDetails((prev) => !prev)}
-                      className="text-xs font-medium text-red-800/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-100 underline underline-offset-2 cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 inline-flex items-center px-1 -ml-1 text-xs font-medium text-red-800/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-100 underline underline-offset-2 cursor-pointer"
                     >
                       {showTechnicalDetails ? t.technicalDetailsHide : t.technicalDetailsShow}
                     </button>
                     {showTechnicalDetails && (
-                      <p className="mt-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 break-words leading-relaxed bg-white/75 dark:bg-zinc-900/75 p-2.5 rounded-lg border border-red-200/70 dark:border-red-900/60">
+                      <p className="mt-1.5 text-xs font-mono text-zinc-600 dark:text-zinc-400 break-words leading-relaxed bg-white/75 dark:bg-zinc-900/75 p-2.5 rounded-lg border border-red-200/70 dark:border-red-900/60">
                         {technicalDetail}
                       </p>
                     )}

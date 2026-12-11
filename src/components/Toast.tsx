@@ -44,7 +44,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           <Link
             to={toast.actionTo}
             onClick={onDismiss}
-            className={`shrink-0 font-semibold underline underline-offset-2 min-h-[36px] inline-flex items-center px-1.5 -my-1 rounded-md transition-opacity hover:opacity-80 ${
+            className={`shrink-0 font-semibold underline underline-offset-2 min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-0 inline-flex items-center justify-center px-2 -my-1.5 rounded-md transition-opacity hover:opacity-80 ${
               isError
                 ? "text-white"
                 : "text-red-400 dark:text-red-600"

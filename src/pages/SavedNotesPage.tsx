@@ -186,14 +186,14 @@ export function SavedNotesPage({
                 role="tab"
                 aria-selected={modeFilter === tab.id}
                 onClick={() => setModeFilter(tab.id)}
-                className={`min-h-[44px] lg:min-h-0 px-4 py-2 lg:py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] lg:min-h-0 px-2 sm:px-4 py-2 lg:py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 cursor-pointer ${
                   modeFilter === tab.id
                     ? "bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
                 }`}
               >
-                <span>{tab.label}</span>
-                <span className="text-[11px] font-mono tabular-nums text-zinc-400 dark:text-zinc-500">
+                <span className="truncate">{tab.label}</span>
+                <span className="text-[11px] font-mono tabular-nums text-zinc-400 dark:text-zinc-500 shrink-0">
                   ({tab.count})
                 </span>
               </button>
