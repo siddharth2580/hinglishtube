@@ -1,0 +1,8 @@
+{
+  "name": "HinglishTube Notes",
+  "description": "Paste any YouTube video link to extract important notes and a clear summary in Hinglish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
