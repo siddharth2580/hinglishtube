@@ -106,7 +106,7 @@ Deployed on Render as a Web Service.
 
 ## Connect
 
-For questions, feedback or collaboration, reach out on social media:
+For questions, feedback reach out on social media:
 
 - Instagram: https://www.instagram.com/thesiddharth.in/
 - Reddit: https://www.reddit.com/user/siddharthsharma01/
