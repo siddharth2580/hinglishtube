@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { TranslationContent } from "../i18n";
-import { SOCIAL_LINKS } from "../i18n";
+import { SOCIAL_LINKS, WEBSITE_URL } from "../i18n";
 import { SocialIcon } from "../components/SocialIcons";
 
 export function AboutPage({ t }: { t: TranslationContent }) {
@@ -152,6 +152,20 @@ export function AboutPage({ t }: { t: TranslationContent }) {
               {a.connectBody}
             </p>
             <div className="space-y-2.5 pt-1">
+              <a
+                href={WEBSITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 min-h-[44px] px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-sm text-zinc-800 dark:text-zinc-200 transition-colors min-w-0"
+              >
+                <span className="inline-flex items-center gap-2.5 font-medium shrink-0">
+                  <SocialIcon id="website" className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
+                  <span>{t.footer.websiteLink}</span>
+                </span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono truncate">
+                  siddharthproduction.vercel.app
+                </span>
+              </a>
               {SOCIAL_LINKS.map((social) => (
                 <a
                   key={social.id}

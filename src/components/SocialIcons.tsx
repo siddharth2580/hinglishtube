@@ -2,9 +2,28 @@ export function SocialIcon({
   id,
   className = "w-4 h-4",
 }: {
-  id: "instagram" | "reddit" | "threads" | "x";
+  id: "website" | "instagram" | "reddit" | "threads" | "x";
   className?: string;
 }) {
+  if (id === "website") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </svg>
+    );
+  }
+
   if (id === "instagram") {
     return (
       <svg

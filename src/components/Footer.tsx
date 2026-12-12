@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { TranslationContent } from "../i18n";
-import { SOCIAL_LINKS } from "../i18n";
+import { SOCIAL_LINKS, WEBSITE_URL } from "../i18n";
 import { SocialIcon } from "./SocialIcons";
 
 interface FooterProps {
@@ -9,6 +9,9 @@ interface FooterProps {
 }
 
 export function Footer({ t, onBrandClick }: FooterProps) {
+  const brandName = "Siddharth Productions";
+  const brandParts = t.footer.brandDescription.split(brandName);
+
   return (
     <footer className="safe-footer border-t border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
       <div className="w-full px-4 md:px-6 lg:px-12 pt-10 lg:pt-12 pb-8">
@@ -23,7 +26,22 @@ export function Footer({ t, onBrandClick }: FooterProps) {
               HinglishTube
             </Link>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md break-words">
-              {t.footer.brandDescription}
+              {brandParts.length === 2 ? (
+                <>
+                  {brandParts[0]}
+                  <a
+                    href={WEBSITE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[44px] -my-2.5 lg:min-h-0 lg:my-0 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 hover:underline underline-offset-4 transition-colors"
+                  >
+                    {brandName}
+                  </a>
+                  {brandParts[1]}
+                </>
+              ) : (
+                t.footer.brandDescription
+              )}
             </p>
           </div>
 
@@ -99,6 +117,17 @@ export function Footer({ t, onBrandClick }: FooterProps) {
                 {t.footer.connectCol}
               </h3>
               <ul className="mt-3 grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-0.5 md:gap-y-2.5 text-sm text-zinc-600 dark:text-zinc-400">
+                <li>
+                  <a
+                    href={WEBSITE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 min-h-[44px] lg:min-h-0 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors"
+                  >
+                    <SocialIcon id="website" className="w-4 h-4 shrink-0" />
+                    <span>{t.footer.websiteLink}</span>
+                  </a>
+                </li>
                 {SOCIAL_LINKS.map((social) => (
                   <li key={social.id}>
                     <a

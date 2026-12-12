@@ -425,6 +425,7 @@ export interface TranslationContent {
     productCol: string;
     legalCol: string;
     connectCol: string;
+    websiteLink: string;
     termsLink: string;
     privacyLink: string;
     copyright: string;
@@ -957,6 +958,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       productCol: "Product",
       legalCol: "Legal",
       connectCol: "Connect",
+      websiteLink: "Website",
       termsLink: "Terms & Conditions",
       privacyLink: "Privacy Policy",
       copyright: "© 2026 Siddharth Productions. All rights reserved.",
@@ -1890,6 +1892,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       productCol: "Product",
       legalCol: "Legal",
       connectCol: "Connect",
+      websiteLink: "Website",
       termsLink: "Terms & Conditions",
       privacyLink: "Privacy Policy",
       copyright: "© 2026 Siddharth Productions. All rights reserved.",
@@ -2351,6 +2354,8 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
     },
   },
 };
+
+export const WEBSITE_URL = "https://siddharthproduction.vercel.app/";
 
 export const SOCIAL_LINKS = [
   {
