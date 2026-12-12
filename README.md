@@ -2,7 +2,7 @@
 
 Turn YouTube videos and transcripts into structured study notes in **Hinglish** or **English**.
 
-**Live:** https://hinglishtube.onrender.com/
+**Live:** hinglishtube.vercel.app
 
 A product of **Siddharth Productions**, built by Siddharth Sharma.
 
