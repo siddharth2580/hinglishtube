@@ -46,7 +46,7 @@ Notes can be generated in natural Roman Hinglish or clear professional English.
 - React 19 + TypeScript + Vite
 - Tailwind CSS v4
 - React Router, Motion, jsPDF
-- Node.js + Express server (SSE streaming), Nodemailer
+- Node.js + Express server (SSE streaming)
 - Bun for package management
 - Hosted on Render
 

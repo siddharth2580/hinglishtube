@@ -27,14 +27,11 @@ import { FaqPage } from "./pages/FaqPage";
 import { AboutPage, PrivacyPage, TermsPage } from "./pages/InfoPages";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { NoteDetailPage } from "./pages/NoteDetailPage";
-import { OwnerPortalPage } from "./pages/OwnerPortalPage";
-import { ProfilePage } from "./pages/ProfilePage";
 import { SavedNotesPage } from "./pages/SavedNotesPage";
 import type {
   AutoResumeMode,
   ChunkNoteResult,
   NotesLanguage,
-  OwnerSessionState,
   PausedJobState,
   SummarizeSSEEvent,
   UiLanguage,
@@ -282,8 +279,6 @@ interface ErrorState {
   message: string;
   debugDetail?: string;
   needsApiKeyAction?: boolean;
-  isOwnerAccessDisabled?: boolean;
-  isOwnerKeyInvalid?: boolean;
   canRetry?: boolean;
 }
 
@@ -362,13 +357,6 @@ export default function App() {
   const [credentials, setCredentials] = useState<StoredCredentials>(() =>
     loadStoredCredentials()
   );
-  const [ownerSession, setOwnerSession] = useState<OwnerSessionState>({
-    loading: true,
-    loggedIn: false,
-    owner: null,
-    ownerAccessEnabled: false,
-    hasServerKey: false,
-  });
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false);
   const [apiKeyModalNotice, setApiKeyModalNotice] = useState<string | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => loadInitialDarkMode());
@@ -388,7 +376,6 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const historyRef = useRef<VideoNotesResult[]>(history);
   const credentialsRef = useRef<StoredCredentials>(credentials);
-  const ownerSessionRef = useRef<OwnerSessionState>(ownerSession);
   const shortRunRef = useRef<ModeRunState>(shortRun);
   const longRunRef = useRef<ModeRunState>(longRun);
   const autoTriggeredKeyRef = useRef<Record<VideoMode, string | null>>({
@@ -400,21 +387,11 @@ export default function App() {
 
   historyRef.current = history;
   credentialsRef.current = credentials;
-  ownerSessionRef.current = ownerSession;
   shortRunRef.current = shortRun;
   longRunRef.current = longRun;
   tRef.current = t;
 
   const activeRun = mode === "short" ? shortRun : longRun;
-
-  const hasOwnerServiceAccess = (
-    session: OwnerSessionState = ownerSessionRef.current
-  ): boolean => session.loggedIn && session.ownerAccessEnabled;
-
-  const canUseGeneration = (
-    creds: StoredCredentials = credentialsRef.current,
-    session: OwnerSessionState = ownerSessionRef.current
-  ): boolean => hasOwnerServiceAccess(session) || hasUserApiKey(creds);
 
   const showToast = (
     message: string,
@@ -443,72 +420,6 @@ export default function App() {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const bootstrapOwnerSession = async () => {
-      try {
-        const res = await fetch("/api/owner/session", {
-          method: "GET",
-          credentials: "same-origin",
-        });
-        const data = (await res.json().catch(() => ({}))) as {
-          loggedIn?: boolean;
-          owner?: OwnerSessionState["owner"];
-          ownerAccessEnabled?: boolean;
-          hasServerKey?: boolean;
-        };
-        if (cancelled) return;
-        if (data.loggedIn && data.owner) {
-          if (data.ownerAccessEnabled) {
-            try {
-              await fetch("/api/owner/access-toggle", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: {
-                  "Content-Type": "application/json",
-                  "X-Requested-With": "HinglishTube",
-                },
-                body: JSON.stringify({ enabled: false }),
-              });
-            } catch {
-              // Ignore toggle reset error
-            }
-          }
-          if (cancelled) return;
-          setOwnerSession({
-            loading: false,
-            loggedIn: true,
-            owner: data.owner,
-            ownerAccessEnabled: false,
-            hasServerKey: Boolean(data.hasServerKey),
-          });
-        } else {
-          setOwnerSession({
-            loading: false,
-            loggedIn: false,
-            owner: null,
-            ownerAccessEnabled: false,
-            hasServerKey: false,
-          });
-        }
-      } catch {
-        if (!cancelled) {
-          setOwnerSession({
-            loading: false,
-            loggedIn: false,
-            owner: null,
-            ownerAccessEnabled: false,
-            hasServerKey: false,
-          });
-        }
-      }
-    };
-    void bootstrapOwnerSession();
-    return () => {
-      cancelled = true;
     };
   }, []);
 
@@ -689,126 +600,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleToggleOwnerAccess = async (explicitNext?: boolean) => {
-    const currentSession = ownerSessionRef.current;
-    if (!currentSession.loggedIn) return;
-    const nextEnabled =
-      typeof explicitNext === "boolean"
-        ? explicitNext
-        : !currentSession.ownerAccessEnabled;
-
-    try {
-      const res = await fetch("/api/owner/access-toggle", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "HinglishTube",
-        },
-        body: JSON.stringify({ enabled: nextEnabled }),
-      });
-
-      if (res.status === 401) {
-        const clearedSession: OwnerSessionState = {
-          loading: false,
-          loggedIn: false,
-          owner: null,
-          ownerAccessEnabled: false,
-          hasServerKey: false,
-        };
-        ownerSessionRef.current = clearedSession;
-        setOwnerSession(clearedSession);
-        return;
-      }
-
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        owner?: OwnerSessionState["owner"];
-        ownerAccessEnabled?: boolean;
-        hasServerKey?: boolean;
-      };
-
-      if (res.ok && data.ok) {
-        const updated: OwnerSessionState = {
-          loading: false,
-          loggedIn: true,
-          owner: data.owner ?? currentSession.owner,
-          ownerAccessEnabled: Boolean(data.ownerAccessEnabled),
-          hasServerKey:
-            typeof data.hasServerKey === "boolean"
-              ? data.hasServerKey
-              : currentSession.hasServerKey,
-        };
-        ownerSessionRef.current = updated;
-        setOwnerSession(updated);
-
-        if (updated.ownerAccessEnabled) {
-          setShortRun((prev) =>
-            prev.error?.isOwnerAccessDisabled ? { ...prev, error: null } : prev
-          );
-          setLongRun((prev) =>
-            prev.error?.isOwnerAccessDisabled ? { ...prev, error: null } : prev
-          );
-          const pendingMode = pendingResumeModeRef.current;
-          if (pendingMode) {
-            pendingResumeModeRef.current = null;
-            window.setTimeout(() => {
-              void resumePausedJob(pendingMode, false);
-            }, 80);
-          }
-        }
-
-        showToast(
-          updated.ownerAccessEnabled
-            ? tRef.current.nav.ownerAccessEnabledToast
-            : tRef.current.nav.ownerAccessDisabledToast
-        );
-      }
-    } catch {
-      showToast(tRef.current.ownerPortal.networkError, "error");
-    }
-  };
-
-  const resetLocalOwnerState = () => {
-    const clearedSession: OwnerSessionState = {
-      loading: false,
-      loggedIn: false,
-      owner: null,
-      ownerAccessEnabled: false,
-      hasServerKey: false,
-    };
-    ownerSessionRef.current = clearedSession;
-    setOwnerSession(clearedSession);
-    setShortRun((prev) =>
-      prev.error?.isOwnerAccessDisabled || prev.error?.isOwnerKeyInvalid
-        ? { ...prev, error: null }
-        : prev
-    );
-    setLongRun((prev) =>
-      prev.error?.isOwnerAccessDisabled || prev.error?.isOwnerKeyInvalid
-        ? { ...prev, error: null }
-        : prev
-    );
-  };
-
-  const handleOwnerLogout = async () => {
-    try {
-      await fetch("/api/owner/logout", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "HinglishTube",
-        },
-      });
-    } catch {
-      // Ignore logout network error
-    }
-
-    resetLocalOwnerState();
-    showToast(tRef.current.nav.loggedOutToast);
-  };
-
   const generateShortNotes = async (
     targetUrl: string,
     options?: {
@@ -837,26 +628,8 @@ export default function App() {
     }
 
     const activeCreds = credentialsRef.current;
-    const activeSession = ownerSessionRef.current;
-    const usingOwnerServerKey = hasOwnerServiceAccess(activeSession);
 
-    if (!canUseGeneration(activeCreds, activeSession)) {
-      if (activeSession.loggedIn && !activeSession.ownerAccessEnabled) {
-        setShortRun({
-          loading: false,
-          progress: null,
-          error: {
-            message: t.home.ownerAccessDisabledAlert,
-            isOwnerAccessDisabled: true,
-          },
-          showDebugDetail: false,
-          result: null,
-          stoppedMessage: null,
-          pausedJob: null,
-        });
-        return;
-      }
-
+    if (!hasUserApiKey(activeCreds)) {
       setShortRun({
         loading: false,
         progress: null,
@@ -874,26 +647,7 @@ export default function App() {
       return;
     }
 
-    if (usingOwnerServerKey && activeSession.hasServerKey === false) {
-      setShortRun({
-        loading: false,
-        progress: null,
-        error: {
-          message: t.home.ownerKeyInvalidAlert,
-          isOwnerKeyInvalid: true,
-        },
-        showDebugDetail: false,
-        result: null,
-        stoppedMessage: null,
-        pausedJob: null,
-      });
-      return;
-    }
-
-    if (
-      !usingOwnerServerKey &&
-      !validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid
-    ) {
+    if (!validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid) {
       const mismatchMessage = t.apiKeyModal.providerMismatchError.replace(
         /\{provider\}/g,
         PROVIDER_LABEL_MAP[activeCreds.provider]
@@ -914,7 +668,7 @@ export default function App() {
       return;
     }
 
-    if (!usingOwnerServerKey && activeCreds.provider !== "gemini") {
+    if (activeCreds.provider !== "gemini") {
       setShortRun({
         loading: false,
         progress: null,
@@ -1005,8 +759,7 @@ export default function App() {
             credentials: "same-origin",
             headers: {
               "Content-Type": "application/json",
-              "X-Requested-With": "HinglishTube",
-              ...(usingOwnerServerKey ? {} : buildAuthHeaders(activeCreds)),
+              ...buildAuthHeaders(activeCreds),
             },
             body: JSON.stringify({
               mode: "short",
@@ -1037,8 +790,6 @@ export default function App() {
             retryAfterSeconds?: number;
             errorCode?:
               | "AUTH_REQUIRED"
-              | "OWNER_ACCESS_DISABLED"
-              | "OWNER_KEY_INVALID"
               | "INVALID_API_KEY"
               | "QUOTA_EXCEEDED"
               | "PROVIDER_KEY_MISMATCH"
@@ -1054,33 +805,11 @@ export default function App() {
               handleShortRateLimited(resetIso);
               return;
             }
-            if (data.errorCode === "OWNER_ACCESS_DISABLED") {
-              setShortRun((prev) => ({
-                ...prev,
-                error: {
-                  message: tRef.current.home.ownerAccessDisabledAlert,
-                  isOwnerAccessDisabled: true,
-                },
-              }));
-              return;
-            }
-            if (usingOwnerServerKey && data.errorCode === "OWNER_KEY_INVALID") {
-              setOwnerSession((prev) => ({ ...prev, hasServerKey: false }));
-              setShortRun((prev) => ({
-                ...prev,
-                error: {
-                  message: tRef.current.home.ownerKeyInvalidAlert,
-                  isOwnerKeyInvalid: true,
-                },
-              }));
-              return;
-            }
             const isExpiredOrDeletedUserKey =
-              !usingOwnerServerKey &&
-              (data.errorCode === "INVALID_API_KEY" ||
-                ((response.status === 401 || response.status === 403) &&
-                  data.errorCode !== "AUTH_REQUIRED" &&
-                  data.errorCode !== "PROVIDER_KEY_MISMATCH"));
+              data.errorCode === "INVALID_API_KEY" ||
+              ((response.status === 401 || response.status === 403) &&
+                data.errorCode !== "AUTH_REQUIRED" &&
+                data.errorCode !== "PROVIDER_KEY_MISMATCH");
             if (isExpiredOrDeletedUserKey) {
               const cleared = removeUserApiKey();
               credentialsRef.current = cleared;
@@ -1215,28 +944,7 @@ export default function App() {
             }
           } else if (event.type === "error") {
             receivedTerminal = true;
-            if (event.errorCode === "OWNER_ACCESS_DISABLED") {
-              setShortRun((prev) => ({
-                ...prev,
-                error: {
-                  message: tRef.current.home.ownerAccessDisabledAlert,
-                  isOwnerAccessDisabled: true,
-                },
-              }));
-              return;
-            }
-            if (usingOwnerServerKey && event.errorCode === "OWNER_KEY_INVALID") {
-              setOwnerSession((prev) => ({ ...prev, hasServerKey: false }));
-              setShortRun((prev) => ({
-                ...prev,
-                error: {
-                  message: tRef.current.home.ownerKeyInvalidAlert,
-                  isOwnerKeyInvalid: true,
-                },
-              }));
-              return;
-            }
-            if (!usingOwnerServerKey && event.errorCode === "INVALID_API_KEY") {
+            if (event.errorCode === "INVALID_API_KEY") {
               const cleared = removeUserApiKey();
               credentialsRef.current = cleared;
               setCredentials(cleared);
@@ -1389,23 +1097,8 @@ export default function App() {
     }
 
     const activeCreds = credentialsRef.current;
-    const activeSession = ownerSessionRef.current;
-    const usingOwnerServerKey = hasOwnerServiceAccess(activeSession);
 
-    if (!canUseGeneration(activeCreds, activeSession)) {
-      if (activeSession.loggedIn && !activeSession.ownerAccessEnabled) {
-        setLongRun((prev) => ({
-          ...prev,
-          loading: false,
-          progress: null,
-          error: {
-            message: t.home.ownerAccessDisabledAlert,
-            isOwnerAccessDisabled: true,
-          },
-        }));
-        return;
-      }
-
+    if (!hasUserApiKey(activeCreds)) {
       setLongRun((prev) => ({
         ...prev,
         loading: false,
@@ -1420,23 +1113,7 @@ export default function App() {
       return;
     }
 
-    if (usingOwnerServerKey && activeSession.hasServerKey === false) {
-      setLongRun((prev) => ({
-        ...prev,
-        loading: false,
-        progress: null,
-        error: {
-          message: t.home.ownerKeyInvalidAlert,
-          isOwnerKeyInvalid: true,
-        },
-      }));
-      return;
-    }
-
-    if (
-      !usingOwnerServerKey &&
-      !validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid
-    ) {
+    if (!validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid) {
       const mismatchMessage = t.apiKeyModal.providerMismatchError.replace(
         /\{provider\}/g,
         PROVIDER_LABEL_MAP[activeCreds.provider]
@@ -1584,8 +1261,7 @@ export default function App() {
         credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          "X-Requested-With": "HinglishTube",
-          ...(usingOwnerServerKey ? {} : buildAuthHeaders(activeCreds)),
+          ...buildAuthHeaders(activeCreds),
         },
         body: JSON.stringify({
           mode: "long",
@@ -1615,8 +1291,6 @@ export default function App() {
           retryAfterSeconds?: number;
           errorCode?:
             | "AUTH_REQUIRED"
-            | "OWNER_ACCESS_DISABLED"
-            | "OWNER_KEY_INVALID"
             | "INVALID_API_KEY"
             | "QUOTA_EXCEEDED"
             | "PROVIDER_KEY_MISMATCH"
@@ -1632,33 +1306,11 @@ export default function App() {
             handleLongRateLimited(resetIso);
             return;
           }
-          if (data.errorCode === "OWNER_ACCESS_DISABLED") {
-            setLongRun((prev) => ({
-              ...prev,
-              error: {
-                message: tRef.current.home.ownerAccessDisabledAlert,
-                isOwnerAccessDisabled: true,
-              },
-            }));
-            return;
-          }
-          if (usingOwnerServerKey && data.errorCode === "OWNER_KEY_INVALID") {
-            setOwnerSession((prev) => ({ ...prev, hasServerKey: false }));
-            setLongRun((prev) => ({
-              ...prev,
-              error: {
-                message: tRef.current.home.ownerKeyInvalidAlert,
-                isOwnerKeyInvalid: true,
-              },
-            }));
-            return;
-          }
           const isExpiredOrDeletedUserKey =
-            !usingOwnerServerKey &&
-            (data.errorCode === "INVALID_API_KEY" ||
-              ((response.status === 401 || response.status === 403) &&
-                data.errorCode !== "AUTH_REQUIRED" &&
-                data.errorCode !== "PROVIDER_KEY_MISMATCH"));
+            data.errorCode === "INVALID_API_KEY" ||
+            ((response.status === 401 || response.status === 403) &&
+              data.errorCode !== "AUTH_REQUIRED" &&
+              data.errorCode !== "PROVIDER_KEY_MISMATCH");
           if (isExpiredOrDeletedUserKey) {
             const cleared = removeUserApiKey();
             credentialsRef.current = cleared;
@@ -1924,34 +1576,7 @@ export default function App() {
             streamedResult = null;
           }
 
-          if (event.errorCode === "OWNER_ACCESS_DISABLED") {
-            setLongRun((prev) => ({
-              ...prev,
-              result:
-                preservedPartial ?? (doneChunks.length > 0 ? prev.result : null),
-              error: {
-                message: tRef.current.home.ownerAccessDisabledAlert,
-                isOwnerAccessDisabled: true,
-              },
-            }));
-            return;
-          }
-
-          if (usingOwnerServerKey && event.errorCode === "OWNER_KEY_INVALID") {
-            setOwnerSession((prev) => ({ ...prev, hasServerKey: false }));
-            setLongRun((prev) => ({
-              ...prev,
-              result:
-                preservedPartial ?? (doneChunks.length > 0 ? prev.result : null),
-              error: {
-                message: tRef.current.home.ownerKeyInvalidAlert,
-                isOwnerKeyInvalid: true,
-              },
-            }));
-            return;
-          }
-
-          if (!usingOwnerServerKey && event.errorCode === "INVALID_API_KEY") {
+          if (event.errorCode === "INVALID_API_KEY") {
             const cleared = removeUserApiKey();
             credentialsRef.current = cleared;
             setCredentials(cleared);
@@ -2108,30 +1733,14 @@ export default function App() {
     const storedPastedText = activePastedMapRef.current.get(targetCacheKey);
 
     const activeCreds = credentialsRef.current;
-    const activeSession = ownerSessionRef.current;
-    const usingOwnerServerKey = hasOwnerServiceAccess(activeSession);
 
-    if (!canUseGeneration(activeCreds, activeSession)) {
-      if (activeSession.loggedIn && !activeSession.ownerAccessEnabled) {
-        showToast(t.home.ownerAccessDisabledAlert, "error");
-        setLongRun((prev) => ({
-          ...prev,
-          error: {
-            message: t.home.ownerAccessDisabledAlert,
-            isOwnerAccessDisabled: true,
-          },
-        }));
-        return;
-      }
+    if (!hasUserApiKey(activeCreds)) {
       setApiKeyModalOpen(true);
       showToast(t.home.apiKeyRequiredToast);
       return;
     }
 
-    if (
-      !usingOwnerServerKey &&
-      !validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid
-    ) {
+    if (!validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid) {
       const mismatchMessage = t.apiKeyModal.providerMismatchError.replace(
         /\{provider\}/g,
         PROVIDER_LABEL_MAP[activeCreds.provider]
@@ -2163,8 +1772,7 @@ export default function App() {
         credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          "X-Requested-With": "HinglishTube",
-          ...(usingOwnerServerKey ? {} : buildAuthHeaders(activeCreds)),
+          ...buildAuthHeaders(activeCreds),
         },
         body: JSON.stringify({
           url: targetUrl,
@@ -2185,32 +1793,11 @@ export default function App() {
       if (!response.ok || !data.chunk) {
         let chunkErrorMessage = data.error || "Retry failed. Please try again.";
 
-        if (data.errorCode === "OWNER_ACCESS_DISABLED") {
-          chunkErrorMessage = tRef.current.home.ownerAccessDisabledAlert;
-          setLongRun((prev) => ({
-            ...prev,
-            error: {
-              message: tRef.current.home.ownerAccessDisabledAlert,
-              isOwnerAccessDisabled: true,
-            },
-          }));
-        } else if (usingOwnerServerKey && data.errorCode === "OWNER_KEY_INVALID") {
-          setOwnerSession((prev) => ({ ...prev, hasServerKey: false }));
-          chunkErrorMessage = tRef.current.home.ownerKeyInvalidAlert;
-          setLongRun((prev) => ({
-            ...prev,
-            error: {
-              message: tRef.current.home.ownerKeyInvalidAlert,
-              isOwnerKeyInvalid: true,
-            },
-          }));
-        } else if (
-          !usingOwnerServerKey &&
-          (data.errorCode === "INVALID_API_KEY" ||
-            ((response.status === 401 || response.status === 403) &&
-              data.errorCode !== "AUTH_REQUIRED" &&
-              data.errorCode !== "OWNER_ACCESS_DISABLED" &&
-              data.errorCode !== "PROVIDER_KEY_MISMATCH"))
+        if (
+          data.errorCode === "INVALID_API_KEY" ||
+          ((response.status === 401 || response.status === 403) &&
+            data.errorCode !== "AUTH_REQUIRED" &&
+            data.errorCode !== "PROVIDER_KEY_MISMATCH")
         ) {
           const cleared = removeUserApiKey();
           credentialsRef.current = cleared;
@@ -2353,33 +1940,17 @@ export default function App() {
     }
 
     const activeCreds = credentialsRef.current;
-    const activeSession = ownerSessionRef.current;
-    const usingOwnerServerKey = hasOwnerServiceAccess(activeSession);
 
-    if (!canUseGeneration(activeCreds, activeSession)) {
+    if (!hasUserApiKey(activeCreds)) {
       pendingResumeModeRef.current = targetMode;
       if (!isAutoTriggered) {
-        if (activeSession.loggedIn && !activeSession.ownerAccessEnabled) {
-          const setter = targetMode === "short" ? setShortRun : setLongRun;
-          setter((prev) => ({
-            ...prev,
-            error: {
-              message: tRef.current.home.ownerAccessDisabledAlert,
-              isOwnerAccessDisabled: true,
-            },
-          }));
-        } else {
-          setApiKeyModalOpen(true);
-          showToast(tRef.current.home.apiKeyRequiredToast);
-        }
+        setApiKeyModalOpen(true);
+        showToast(tRef.current.home.apiKeyRequiredToast);
       }
       return;
     }
 
-    if (
-      !usingOwnerServerKey &&
-      !validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid
-    ) {
+    if (!validateKeyMatchesProvider(activeCreds.provider, activeCreds.apiKey).valid) {
       if (isAutoTriggered) {
         handleChangeAutoResume(targetMode, "manual");
       } else {
@@ -2477,7 +2048,7 @@ export default function App() {
     const checkAutoResumeForMode = (targetMode: VideoMode, run: ModeRunState) => {
       const job = run.pausedJob;
       if (!job || job.autoResume !== "auto" || run.loading) return;
-      if (!canUseGeneration(credentials, ownerSession)) return;
+      if (!hasUserApiKey(credentials)) return;
 
       const triggerToken = `${job.id}:${job.unknownRetryCount}`;
       if (autoTriggeredKeyRef.current[targetMode] === triggerToken) return;
@@ -2508,7 +2079,7 @@ export default function App() {
 
     checkAutoResumeForMode("short", shortRun);
     checkAutoResumeForMode("long", longRun);
-  }, [nowMs, shortRun, longRun, credentials, ownerSession]);
+  }, [nowMs, shortRun, longRun, credentials]);
 
   const handleStopGeneration = (targetMode: VideoMode) => {
     if (targetMode === "short") {
@@ -2624,19 +2195,6 @@ export default function App() {
         : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60"
     }`;
 
-  const ownerInitials = (() => {
-    const source = (
-      ownerSession.owner?.name ||
-      ownerSession.owner?.username ||
-      "O"
-    ).trim();
-    const parts = source.split(/\s+/).filter(Boolean);
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-    }
-    return source.slice(0, 2).toUpperCase();
-  })();
-
   return (
     <div className="min-h-screen flex flex-col bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 transition-colors overflow-x-clip">
       {/* Backdrop for Mobile/Tablet Dropdown Menu */}
@@ -2683,39 +2241,8 @@ export default function App() {
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-1 min-[375px]:gap-1.5 sm:gap-2 lg:justify-self-end min-w-0 max-w-full">
-            {/* Desktop Owner Access Toggle Chip (only for logged-in owner) */}
-            {ownerSession.loggedIn ? (
-              <button
-                type="button"
-                aria-pressed={ownerSession.ownerAccessEnabled}
-                aria-label={
-                  ownerSession.ownerAccessEnabled
-                    ? t.nav.ownerAccessOnAria
-                    : t.nav.ownerAccessOffAria
-                }
-                onClick={() => void handleToggleOwnerAccess()}
-                className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors whitespace-nowrap cursor-pointer min-w-0 max-w-full ${
-                  ownerSession.ownerAccessEnabled
-                    ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-900 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50"
-                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300/80 dark:border-zinc-700 hover:bg-zinc-200/80 dark:hover:bg-zinc-700"
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    ownerSession.ownerAccessEnabled
-                      ? "bg-emerald-500"
-                      : "bg-zinc-400 dark:bg-zinc-500"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{t.nav.statusOwner}</span>
-                <span className="text-[10px] font-semibold opacity-80">
-                  {ownerSession.ownerAccessEnabled
-                    ? t.nav.ownerOnBadge
-                    : t.nav.ownerOffBadge}
-                </span>
-              </button>
-            ) : hasUserApiKey(credentials) ? (
+            {/* Desktop Active API Key Status Chip */}
+            {hasUserApiKey(credentials) && (
               <button
                 type="button"
                 onClick={() => setApiKeyModalOpen(true)}
@@ -2729,7 +2256,7 @@ export default function App() {
                   )}
                 </span>
               </button>
-            ) : null}
+            )}
 
             {/* API Key Button */}
             <button
@@ -2737,15 +2264,11 @@ export default function App() {
               onClick={() => setApiKeyModalOpen(true)}
               aria-label={t.nav.apiKeyBtnAria}
               title={t.nav.apiKeyBtnAria}
-              className={`relative ${
-                ownerSession.loggedIn
-                  ? "hidden min-[440px]:inline-flex"
-                  : "hidden min-[360px]:inline-flex"
-              } min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2.5 sm:px-3 py-1.5 lg:py-1.5 items-center justify-center gap-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer`}
+              className="relative hidden min-[360px]:inline-flex min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2.5 sm:px-3 py-1.5 lg:py-1.5 items-center justify-center gap-1.5 rounded-lg bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <KeyRound className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{t.nav.apiKeyBtn}</span>
-              {canUseGeneration(credentials, ownerSession) && (
+              {hasUserApiKey(credentials) && (
                 <span
                   aria-hidden="true"
                   className="lg:hidden absolute top-1.5 right-1.5 sm:static w-2 h-2 rounded-full bg-emerald-500 shrink-0"
@@ -2806,18 +2329,6 @@ export default function App() {
               )}
             </button>
 
-            {/* Logged-in Owner Profile Avatar (never rendered for normal users) */}
-            {ownerSession.loggedIn && ownerSession.owner && (
-              <Link
-                to="/profile"
-                aria-label={t.nav.ownerAvatarAria}
-                title={ownerSession.owner.name}
-                className="hidden min-[360px]:inline-flex w-11 h-11 min-w-[44px] min-h-[44px] lg:w-9 lg:h-9 lg:min-w-0 lg:min-h-0 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold items-center justify-center transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
-              >
-                {ownerInitials}
-              </Link>
-            )}
-
             {/* Hamburger Menu Button for Mobile & Tablet (< 1024px) */}
             <button
               type="button"
@@ -2873,15 +2384,6 @@ export default function App() {
               >
                 {t.nav.faq}
               </NavLink>
-              {ownerSession.loggedIn && ownerSession.owner && (
-                <NavLink
-                  to="/profile"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={mobileNavLinkClass}
-                >
-                  {t.nav.ownerAvatarAria}
-                </NavLink>
-              )}
               <button
                 type="button"
                 onClick={() => {
@@ -2906,40 +2408,7 @@ export default function App() {
       </header>
 
       {/* Mobile/Tablet Status Chip Near Header */}
-      {ownerSession.loggedIn ? (
-        <div className="lg:hidden w-full px-4 md:px-6 pt-3 flex justify-end">
-          <button
-            type="button"
-            aria-pressed={ownerSession.ownerAccessEnabled}
-            aria-label={
-              ownerSession.ownerAccessEnabled
-                ? t.nav.ownerAccessOnAria
-                : t.nav.ownerAccessOffAria
-            }
-            onClick={() => void handleToggleOwnerAccess()}
-            className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-              ownerSession.ownerAccessEnabled
-                ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200/80 dark:border-emerald-900 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300/80 dark:border-zinc-700 hover:bg-zinc-200/80 dark:hover:bg-zinc-700"
-            }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                ownerSession.ownerAccessEnabled
-                  ? "bg-emerald-500"
-                  : "bg-zinc-400 dark:bg-zinc-500"
-              }`}
-              aria-hidden="true"
-            />
-            <span>{t.nav.statusOwner}</span>
-            <span className="text-[11px] font-semibold opacity-80">
-              {ownerSession.ownerAccessEnabled
-                ? t.nav.ownerOnBadge
-                : t.nav.ownerOffBadge}
-            </span>
-          </button>
-        </div>
-      ) : hasUserApiKey(credentials) ? (
+      {hasUserApiKey(credentials) && (
         <div className="lg:hidden w-full px-4 md:px-6 pt-3 flex justify-end">
           <button
             type="button"
@@ -2955,7 +2424,7 @@ export default function App() {
             </span>
           </button>
         </div>
-      ) : null}
+      )}
 
       <main className="flex-1 w-full min-w-0 overflow-x-hidden">
         <Routes>
@@ -3307,7 +2776,7 @@ export default function App() {
                     <RateLimitBanner
                       job={activeRun.pausedJob}
                       nowMs={nowMs}
-                      needsApiKey={!canUseGeneration(credentials, ownerSession)}
+                      needsApiKey={!hasUserApiKey(credentials)}
                       isRunning={activeRun.loading}
                       t={t.rateLimitBanner}
                       onResumeNow={() => void resumePausedJob(mode, false)}
@@ -3333,34 +2802,9 @@ export default function App() {
                         <p className="mt-1 text-sm text-red-800 dark:text-red-200 leading-relaxed break-words">
                           {activeRun.error.message}
                         </p>
-                        {activeRun.error.isOwnerAccessDisabled && ownerSession.loggedIn && (
-                          <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
-                            <button
-                              type="button"
-                              onClick={() => void handleToggleOwnerAccess(true)}
-                              className="w-full sm:w-auto min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
-                            >
-                              <span>{t.home.turnOnOwnerAccessBtn}</span>
-                            </button>
-                          </div>
-                        )}
-                        {activeRun.error.isOwnerKeyInvalid && ownerSession.loggedIn && (
-                          <div className="mt-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
-                            <button
-                              type="button"
-                              onClick={() => navigate("/profile")}
-                              className="w-full sm:w-auto min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
-                            >
-                              <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{t.home.goToProfileBtn}</span>
-                            </button>
-                          </div>
-                        )}
-                        {!activeRun.error.isOwnerKeyInvalid &&
-                          !activeRun.error.isOwnerAccessDisabled &&
-                          (activeRun.error.needsApiKeyAction ||
-                            activeRun.error.canRetry ||
-                            activeRun.error.debugDetail) && (
+                        {(activeRun.error.needsApiKeyAction ||
+                          activeRun.error.canRetry ||
+                          activeRun.error.debugDetail) && (
                           <div className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
                             {activeRun.error.canRetry && (
                               <button
@@ -3428,8 +2872,7 @@ export default function App() {
                             )}
                           </div>
                         )}
-                        {!activeRun.error.isOwnerKeyInvalid &&
-                          activeRun.error.debugDetail &&
+                        {activeRun.error.debugDetail &&
                           activeRun.showDebugDetail && (
                           <p className="mt-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 break-words leading-relaxed bg-white/70 dark:bg-zinc-900/70 p-2.5 rounded-lg border border-red-200/70 dark:border-red-900/60">
                             {activeRun.error.debugDetail}
@@ -3816,63 +3259,6 @@ export default function App() {
           <Route path="/faq" element={<FaqPage t={t} />} />
           <Route path="/terms" element={<TermsPage t={t} />} />
           <Route path="/privacy" element={<PrivacyPage t={t} />} />
-          <Route
-            path="/o/:slug"
-            element={
-              <OwnerPortalPage
-                t={t}
-                ownerSession={ownerSession}
-                onSessionUpdate={(next) => {
-                  ownerSessionRef.current = next;
-                  setOwnerSession(next);
-                }}
-                onToggleOwnerAccess={handleToggleOwnerAccess}
-                onLogout={handleOwnerLogout}
-                onToast={(msg, tone) => showToast(msg, tone)}
-              />
-            }
-          />
-          <Route
-            path="/profile"
-            element={
-              <ProfilePage
-                t={t}
-                ownerSession={ownerSession}
-                onSessionUpdate={(next) => {
-                  ownerSessionRef.current = next;
-                  setOwnerSession(next);
-                }}
-                onToggleOwnerAccess={handleToggleOwnerAccess}
-                onLogout={async () => {
-                  await handleOwnerLogout();
-                  navigate("/");
-                }}
-                onLoggedOutEverywhere={() => {
-                  resetLocalOwnerState();
-                  navigate("/");
-                }}
-                onOwnerKeyUpdated={() => {
-                  const nextSession: OwnerSessionState = {
-                    ...ownerSessionRef.current,
-                    hasServerKey: true,
-                  };
-                  ownerSessionRef.current = nextSession;
-                  setOwnerSession(nextSession);
-                  setShortRun((prev) =>
-                    prev.error?.isOwnerKeyInvalid ? { ...prev, error: null } : prev
-                  );
-                  setLongRun((prev) =>
-                    prev.error?.isOwnerKeyInvalid ? { ...prev, error: null } : prev
-                  );
-                }}
-                onAccountDeleted={() => {
-                  resetLocalOwnerState();
-                  navigate("/");
-                }}
-                onToast={(msg, tone) => showToast(msg, tone)}
-              />
-            }
-          />
           <Route path="*" element={<NotFoundPage t={t} />} />
         </Routes>
       </main>
@@ -3915,7 +3301,7 @@ export default function App() {
         onCredentialsChange={(nextCreds) => {
           credentialsRef.current = nextCreds;
           setCredentials(nextCreds);
-          if (canUseGeneration(nextCreds, ownerSessionRef.current)) {
+          if (hasUserApiKey(nextCreds)) {
             setApiKeyModalNotice(null);
             setShortRun((prev) =>
               prev.error?.needsApiKeyAction ? { ...prev, error: null } : prev

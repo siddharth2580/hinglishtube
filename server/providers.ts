@@ -1,10 +1,6 @@
 import crypto from "node:crypto";
 import type { Request } from "express";
 import { GoogleGenAI, MediaResolution, ThinkingLevel, Type } from "@google/genai";
-import {
-  getOwnerEncryptedGeminiKey,
-  getValidatedOwnerSessionFromRequest,
-} from "./ownerStore.ts";
 
 export type AiProviderId =
   | "gemini"
@@ -24,12 +20,6 @@ export const ALLOWED_PROVIDERS = new Set<AiProviderId>([
   "groq",
 ]);
 
-export const OWNER_PRIMARY_MODEL = "gemini-4-hydrogen";
-export const OWNER_FALLBACK_MODELS = [
-  "gemini-2.5-flash-lite",
-  "gemini-3.1-flash-lite",
-] as const;
-
 const OVERLOAD_BACKOFF_BASE_MS = [2000, 5000, 10000] as const;
 
 const PROVIDER_ENDPOINTS: Record<Exclude<AiProviderId, "gemini">, string> = {
@@ -48,7 +38,6 @@ export const PROVIDER_LABELS: Record<AiProviderId, string> = {
 };
 
 export interface AuthContext {
-  isOwner: boolean;
   provider: AiProviderId;
   apiKey: string;
 }
@@ -60,37 +49,10 @@ export type AuthResolutionResult =
       status: number;
       errorCode:
         | "AUTH_REQUIRED"
-        | "OWNER_ACCESS_DISABLED"
         | "INVALID_PROVIDER"
-        | "PROVIDER_KEY_MISMATCH"
-        | "OWNER_KEY_INVALID";
+        | "PROVIDER_KEY_MISMATCH";
       message: string;
     };
-
-let runtimeOwnerGeminiKeyOverride: string | null = null;
-
-export function getActiveOwnerGeminiKey(): string {
-  const persistedEncryptedKey = getOwnerEncryptedGeminiKey();
-  if (persistedEncryptedKey && persistedEncryptedKey.trim()) {
-    return persistedEncryptedKey.trim();
-  }
-  if (runtimeOwnerGeminiKeyOverride && runtimeOwnerGeminiKeyOverride.trim()) {
-    return runtimeOwnerGeminiKeyOverride.trim();
-  }
-  return (process.env.GEMINI_API_KEY ?? "").trim();
-}
-
-export function setRuntimeOwnerGeminiKey(newKey: string): void {
-  const cleaned = newKey.trim();
-  if (!cleaned) {
-    throw new Error("Owner API key cannot be empty.");
-  }
-  runtimeOwnerGeminiKeyOverride = cleaned;
-}
-
-export function clearRuntimeOwnerGeminiKey(): void {
-  runtimeOwnerGeminiKeyOverride = null;
-}
 
 export function parseProvider(raw: unknown): AiProviderId | null {
   if (typeof raw !== "string") return null;
@@ -284,40 +246,10 @@ export function isUserKeyVerifiedCached(provider: AiProviderId, apiKey: string):
 }
 
 export function resolveRequestAuth(req: Request): AuthResolutionResult {
-  const ownerSession = getValidatedOwnerSessionFromRequest(req);
-  if (ownerSession && ownerSession.ownerAccessEnabled) {
-    const ownerKey = getActiveOwnerGeminiKey();
-    if (!ownerKey) {
-      return {
-        authorized: false,
-        status: 401,
-        errorCode: "OWNER_KEY_INVALID",
-        message:
-          "Your API key is deleted or expired. Go to Profile and create or paste a new Gemini key.",
-      };
-    }
-    return {
-      authorized: true,
-      auth: {
-        isOwner: true,
-        provider: "gemini",
-        apiKey: ownerKey,
-      },
-    };
-  }
-
   const userApiKey = readSingleHeader(req, "x-api-key");
   const rawProvider = readSingleHeader(req, "x-ai-provider");
 
   if (!userApiKey) {
-    if (ownerSession && !ownerSession.ownerAccessEnabled) {
-      return {
-        authorized: false,
-        status: 401,
-        errorCode: "OWNER_ACCESS_DISABLED",
-        message: "You are the owner. Turn on Owner access to use the service.",
-      };
-    }
     return {
       authorized: false,
       status: 401,
@@ -359,7 +291,6 @@ export function resolveRequestAuth(req: Request): AuthResolutionResult {
   return {
     authorized: true,
     auth: {
-      isOwner: false,
       provider,
       apiKey: userApiKey,
     },
@@ -741,7 +672,7 @@ export interface KeyVerificationResult {
 }
 
 const VERIFY_KEY_ENDPOINTS: Record<AiProviderId, string> = {
-  gemini: "https://generativelanguage.googleapis.com/v1beta/models",
+  gemini: "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
   openai: "https://api.openai.com/v1/models",
   anthropic: "https://api.anthropic.com/v1/models",
   openrouter: "https://openrouter.ai/api/v1/auth/key",
@@ -1030,7 +961,7 @@ export async function verifyProviderApiKey(
         await resolveUserProviderModel("openrouter", apiKey, {
           forceRefresh: true,
         }).catch(() => null);
-      } else {
+      } else if (provider !== "gemini") {
         const json = (await response.json().catch(() => null)) as unknown;
         const ranked = extractRankedChatModelsFromPayload(provider, json);
         if (ranked.length > 0) {
@@ -1078,7 +1009,7 @@ export async function verifyProviderApiKey(
       };
     }
 
-    const httpDetail = `HTTP ${response.status}${safeBody ? `: ${safeBody}` : ""}`;
+    const httpDetail = `Step: Provider (${providerLabel}) verification failed — HTTP ${response.status}${safeBody ? `: ${safeBody}` : ""}`;
     console.error(
       `[VerifyKeyError] provider=${provider} status=${response.status} name=ProviderHttpError message=${safeBody || "Unexpected HTTP status"}`
     );
@@ -1097,7 +1028,7 @@ export async function verifyProviderApiKey(
       apiKey
     );
     const logName = timedOut ? "TimeoutError" : info.name;
-    const detail = `${logName}: ${info.message}`;
+    const detail = `Step: Provider (${providerLabel}) request failed (no HTTP response) — ${logName}: ${info.message}`;
 
     console.error(
       `[VerifyKeyError] provider=${provider} status=none name=${logName} message=${info.message}`
@@ -1119,9 +1050,6 @@ export async function ensureVerifiedUserKey(auth: AuthContext): Promise<
   | { ok: true }
   | { ok: false; status: number; errorCode: string; message: string }
 > {
-  if (auth.isOwner) {
-    return { ok: true };
-  }
   if (isUserKeyVerifiedCached(auth.provider, auth.apiKey)) {
     return { ok: true };
   }
@@ -1369,20 +1297,6 @@ function createGeminiSdkClient(apiKey: string): GoogleGenAI {
   });
 }
 
-function isGeminiRateLimit(error: unknown): boolean {
-  const errObj = error as { status?: number; message?: string };
-  if (errObj?.status === 429) return true;
-  const msg = typeof errObj?.message === "string" ? errObj.message.toUpperCase() : "";
-  return msg.includes("RESOURCE_EXHAUSTED") || msg.includes("429");
-}
-
-function isGeminiModelUnavailable(error: unknown): boolean {
-  const errObj = error as { status?: number; message?: string };
-  if (errObj?.status === 404) return true;
-  const msg = typeof errObj?.message === "string" ? errObj.message.toUpperCase() : "";
-  return msg.includes("NOT_FOUND");
-}
-
 function buildGeminiThinkingAndMediaConfig(
   model: string,
   systemInstruction: string,
@@ -1434,11 +1348,6 @@ export interface OverloadRetryInfo {
   maxAttempts: number;
 }
 
-export interface OverloadFallbackInfo {
-  fallbackModel: string;
-  reason: "rate_limit" | "overload";
-}
-
 async function generateWithTransientRetry<T>(
   operation: () => Promise<T>,
   options: {
@@ -1472,97 +1381,6 @@ async function generateWithTransientRetry<T>(
       });
       const delayMs = computeOverloadDelayMs(attempt);
       await sleepWithAbort(delayMs, options.abortSignal);
-    }
-  }
-  throw lastError;
-}
-
-async function callOwnerGemini(params: {
-  apiKey: string;
-  contents: unknown;
-  systemInstruction: string;
-  responseSchema: Record<string, unknown>;
-  hasMedia?: boolean;
-  preferredModel?: string;
-  maxRetriesPerModel?: number;
-  abortSignal?: AbortSignal;
-  onFallback?: (info: OverloadFallbackInfo) => void;
-  onOverloadRetry?: (info: OverloadRetryInfo) => void;
-}) {
-  const ai = createGeminiSdkClient(params.apiKey);
-  const preferred = params.preferredModel || OWNER_PRIMARY_MODEL;
-  const primaryRetries = params.maxRetriesPerModel ?? 3;
-
-  const stages: Array<{ model: string; retries: number }> =
-    preferred === OWNER_PRIMARY_MODEL
-      ? [
-          { model: OWNER_PRIMARY_MODEL, retries: primaryRetries },
-          ...OWNER_FALLBACK_MODELS.map((m) => ({ model: m, retries: 0 })),
-          { model: OWNER_PRIMARY_MODEL, retries: 0 },
-        ]
-      : [
-          { model: preferred, retries: primaryRetries },
-          ...OWNER_FALLBACK_MODELS.filter((m) => m !== preferred).map((m) => ({
-            model: m,
-            retries: 0,
-          })),
-          { model: OWNER_PRIMARY_MODEL, retries: 0 },
-        ];
-
-  let lastError: unknown;
-  for (let i = 0; i < stages.length; i++) {
-    if (params.abortSignal?.aborted) {
-      throw createAbortError();
-    }
-    const { model, retries } = stages[i];
-    const hasNextStage = i < stages.length - 1;
-    try {
-      const response = await generateWithTransientRetry(
-        async () => {
-          if (params.abortSignal?.aborted) {
-            throw createAbortError();
-          }
-          return await ai.models.generateContent({
-            model,
-            contents: params.contents as Parameters<
-              GoogleGenAI["models"]["generateContent"]
-            >[0]["contents"],
-            config: buildGeminiThinkingAndMediaConfig(
-              model,
-              params.systemInstruction,
-              params.responseSchema,
-              { hasMedia: params.hasMedia, abortSignal: params.abortSignal }
-            ),
-          });
-        },
-        {
-          maxRetries: retries,
-          abortSignal: params.abortSignal,
-          onRetryStatus: retries > 0 ? params.onOverloadRetry : undefined,
-        }
-      );
-      return { text: (response.text ?? "").trim(), usedModel: model };
-    } catch (error: unknown) {
-      if (params.abortSignal?.aborted) {
-        throw createAbortError();
-      }
-      lastError = error;
-      const rateLimited = isGeminiRateLimit(error);
-      const overloaded = isProviderOverloadError(error);
-      const canFallback =
-        hasNextStage &&
-        (rateLimited ||
-          overloaded ||
-          (model !== OWNER_PRIMARY_MODEL && isGeminiModelUnavailable(error)));
-      if (!canFallback) {
-        throw error;
-      }
-      const nextModel = stages[i + 1].model;
-      const reason: "rate_limit" | "overload" = rateLimited ? "rate_limit" : "overload";
-      console.info(
-        `[OwnerModelFallback] Model ${model} hit ${reason}; switching to ${nextModel}.`
-      );
-      params.onFallback?.({ fallbackModel: nextModel, reason });
     }
   }
   throw lastError;
@@ -1707,9 +1525,7 @@ export interface GenerateNotesRequest {
   schemaKind: NotesSchemaKind;
   notesLanguage: NotesLanguage;
   mediaUrl?: string;
-  preferredOwnerModel?: string;
   maxRetries?: number;
-  onOwnerFallback?: (info: OverloadFallbackInfo) => void;
   onOverloadRetry?: (info: OverloadRetryInfo) => void;
   onRateLimitWait?: (info: RateLimitWaitInfo) => void;
   abortSignal?: AbortSignal;
@@ -1799,25 +1615,6 @@ export async function generateStructuredNotes<T>(
     const effectivePrompt = extraJsonReminder
       ? `${req.prompt}\n\nIMPORTANT: Return ONLY a strictly valid JSON object with no markdown or extra prose.`
       : req.prompt;
-
-    if (auth.isOwner) {
-      const contents = mediaUrl
-        ? [{ fileData: { fileUri: mediaUrl } }, { text: effectivePrompt }]
-        : effectivePrompt;
-      const res = await callOwnerGemini({
-        apiKey: auth.apiKey,
-        contents,
-        systemInstruction: req.systemInstruction,
-        responseSchema: schema,
-        hasMedia: Boolean(mediaUrl),
-        preferredModel: req.preferredOwnerModel,
-        maxRetriesPerModel: req.maxRetries ?? 3,
-        abortSignal: req.abortSignal,
-        onFallback: req.onOwnerFallback,
-        onOverloadRetry: req.onOverloadRetry,
-      });
-      return { rawText: res.text, usedModel: res.usedModel };
-    }
 
     const isModelUnavailableError = (err: unknown): boolean => {
       if (!err || isAbortError(err) || isRateLimitError(err)) return false;
@@ -2000,8 +1797,7 @@ export async function generateStructuredNotes<T>(
 export function mapProviderError(
   error: unknown,
   extraSecret?: string,
-  provider?: AiProviderId,
-  isOwner?: boolean
+  provider?: AiProviderId
 ): {
   status: number;
   message: string;
@@ -2011,8 +1807,7 @@ export function mapProviderError(
     | "AUTH_REQUIRED"
     | "INVALID_API_KEY"
     | "QUOTA_EXCEEDED"
-    | "SERVICE_OVERLOADED"
-    | "OWNER_KEY_INVALID";
+    | "SERVICE_OVERLOADED";
   retryAfterSeconds?: number;
 } {
   const errMeta =
@@ -2035,8 +1830,6 @@ export function mapProviderError(
     debugDetail = `${debugDetail} [provider=${resolvedProvider}${modelPart}]`;
   }
 
-  const ownerInvalidKeyMsg =
-    "Your API key is deleted or expired. Go to Profile and create or paste a new Gemini key.";
   const invalidKeyMsg = resolvedProvider
     ? `This API key is invalid for ${PROVIDER_LABELS[resolvedProvider]}. Please paste a valid ${PROVIDER_LABELS[resolvedProvider]} key.`
     : "Your API key is invalid or unauthorized. Please check your key and selected provider in API key settings.";
@@ -2051,15 +1844,6 @@ export function mapProviderError(
       };
     }
     if (error.codeTag === "INVALID_API_KEY") {
-      if (isOwner) {
-        return {
-          status: 401,
-          errorCode: "OWNER_KEY_INVALID",
-          message: ownerInvalidKeyMsg,
-          debugDetail,
-          model: errorModel,
-        };
-      }
       return {
         status: 401,
         errorCode: "INVALID_API_KEY",
@@ -2095,14 +1879,6 @@ export function mapProviderError(
   const kind = classifyProviderFailure(status, rawMessage);
 
   if (kind === "INVALID_API_KEY") {
-    if (isOwner) {
-      return {
-        status: 401,
-        errorCode: "OWNER_KEY_INVALID",
-        message: ownerInvalidKeyMsg,
-        debugDetail,
-      };
-    }
     return {
       status: 401,
       errorCode: "INVALID_API_KEY",

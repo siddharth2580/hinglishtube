@@ -130,30 +130,11 @@ export type SummarizeSSEEvent =
       debugDetail?: string;
       errorCode?:
         | "AUTH_REQUIRED"
-        | "OWNER_ACCESS_DISABLED"
         | "INVALID_API_KEY"
         | "QUOTA_EXCEEDED"
         | "PROVIDER_KEY_MISMATCH"
-        | "SERVICE_OVERLOADED"
-        | "OWNER_KEY_INVALID";
+        | "SERVICE_OVERLOADED";
     };
-
-export interface OwnerProfile {
-  id: string;
-  name: string;
-  username: string;
-  email: string;
-  phone: string;
-  createdAt: string;
-}
-
-export interface OwnerSessionState {
-  loading: boolean;
-  loggedIn: boolean;
-  owner: OwnerProfile | null;
-  ownerAccessEnabled: boolean;
-  hasServerKey?: boolean;
-}
 
 export type AutoResumeMode = "manual" | "auto";
 

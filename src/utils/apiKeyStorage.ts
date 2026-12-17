@@ -78,7 +78,6 @@ export function validateKeyMatchesProvider(
 
 const USER_API_KEY_STORAGE = "hinglishtube_user_api_key_v1";
 const USER_PROVIDER_STORAGE = "hinglishtube_user_ai_provider_v1";
-const LEGACY_OWNER_CODE_STORAGE = "hinglishtube_owner_access_code_v1";
 
 export interface StoredCredentials {
   provider: AiProviderId;
@@ -97,12 +96,6 @@ function isSupportedProvider(value: string | null): value is AiProviderId {
 }
 
 export function loadStoredCredentials(): StoredCredentials {
-  try {
-    localStorage.removeItem(LEGACY_OWNER_CODE_STORAGE);
-  } catch {
-    // Ignore storage cleanup errors
-  }
-
   try {
     const sessionKey = (sessionStorage.getItem(USER_API_KEY_STORAGE) ?? "").trim();
     const sessionProvider = sessionStorage.getItem(USER_PROVIDER_STORAGE);
@@ -145,7 +138,6 @@ export function saveUserApiKey(
 ): StoredCredentials {
   const cleanKey = apiKey.trim();
   try {
-    localStorage.removeItem(LEGACY_OWNER_CODE_STORAGE);
     sessionStorage.removeItem(USER_API_KEY_STORAGE);
     sessionStorage.removeItem(USER_PROVIDER_STORAGE);
     localStorage.removeItem(USER_API_KEY_STORAGE);

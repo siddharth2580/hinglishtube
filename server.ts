@@ -6,10 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ALLOWED_PROVIDERS,
-  OWNER_PRIMARY_MODEL,
   PROVIDER_LABELS,
   buildShortModeUnsupportedError,
-  clearRuntimeOwnerGeminiKey,
   createAbortError,
   createAttemptRateLimiter,
   createIpRateLimiter,
@@ -19,65 +17,15 @@ import {
   evictUserKeyVerified,
   formatDiagnosticError,
   generateStructuredNotes,
-  getActiveOwnerGeminiKey,
   isAbortError,
   mapProviderError,
   markUserKeyVerified,
   parseProvider,
   redactSecrets,
   resolveRequestAuth,
-  setRuntimeOwnerGeminiKey,
   verifyProviderApiKey,
 } from "./server/providers.ts";
-import {
-  EmailNotConfiguredError,
-  isEmailServiceConfigured,
-  sendOtpEmail,
-} from "./server/mailer.ts";
-import {
-  OWNER_RESET_TICKET_COOKIE,
-  OWNER_SESSION_COOKIE,
-  OWNER_SESSION_TTL_MS,
-  OWNER_SETUP_RESET_TICKET_COOKIE,
-  RESET_TICKET_TTL_MS,
-  authenticateOwnerLogin,
-  changeOwnerPassword,
-  changeOwnerSetupCode,
-  clearOwnerEmailChangeOtp,
-  clearPasswordResetOtp,
-  clearSetupCodeResetOtp,
-  completePasswordResetWithTicket,
-  completeSetupCodeResetWithTicket,
-  confirmOwnerEmailChangeOtp,
-  createLoginAttemptGuard,
-  createOwnerSession,
-  deleteOwnerAccount,
-  getOwnerResetTicketFromRequest,
-  getOwnerSessionTokenFromRequest,
-  getOwnerSetupResetTicketFromRequest,
-  getValidatedOwnerSessionFromRequest,
-  hasSetupCodeOverride,
-  isOwnerDataSecretConfigured,
-  isSetupCodeConfigured,
-  ownerAccountExists,
-  registerOwnerAccount,
-  requestOwnerEmailChangeOtp,
-  requestPasswordResetOtp,
-  requestSetupCodeResetOtp,
-  revokeAllOwnerSessions,
-  revokeOwnerSession,
-  setOwnerEncryptedGeminiKey,
-  setOwnerSessionAccessToggle,
-  updateOwnerProfileDetails,
-  verifyOwnerPortalSlug,
-  verifyPasswordResetOtp,
-  verifySetupCodeResetOtp,
-} from "./server/ownerStore.ts";
-import type {
-  AuthContext,
-  OverloadFallbackInfo,
-  OverloadRetryInfo,
-} from "./server/providers.ts";
+import type { AuthContext, OverloadRetryInfo } from "./server/providers.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -654,7 +602,7 @@ function getServerChunkCache(cacheKey: string): TranscriptChunk[] | null {
   return entry.chunks;
 }
 
-// Provider calls, fallback (owner-only), schemas, and error mapping live in ./server/providers.ts
+// Provider calls, schemas, and error mapping live in ./server/providers.ts
 
 interface ParsedNotes {
   videoTitle?: string;
@@ -778,8 +726,6 @@ async function processSingleTranscriptChunk(
   auth: AuthContext,
   chunk: TranscriptChunk,
   notesLanguage: NotesLanguage,
-  activeOwnerModel: string,
-  onOwnerFallback?: (info: OverloadFallbackInfo) => void,
   onRateLimitWait?: (info: { waitSeconds: number; resetAt: string }) => void,
   abortSignal?: AbortSignal,
   onOverloadRetry?: (info: OverloadRetryInfo) => void
@@ -815,10 +761,8 @@ async function processSingleTranscriptChunk(
     systemInstruction,
     schemaKind: "chunk",
     notesLanguage,
-    preferredOwnerModel: activeOwnerModel,
     maxRetries: CHUNK_RETRY_LIMIT,
     abortSignal,
-    onOwnerFallback,
     onOverloadRetry,
     onRateLimitWait,
   });
@@ -842,129 +786,10 @@ function hashTextSha256(text: string): string {
 }
 
 const verifyKeyRateLimiter = createAttemptRateLimiter(15, 15 * 60 * 1000);
-const ownerRegisterRateLimiter = createIpRateLimiter(10, 60 * 60 * 1000);
-const ownerUpdateKeyRateLimiter = createIpRateLimiter(10, 60 * 60 * 1000);
-const forgotOtpRateLimiter = createIpRateLimiter(8, 15 * 60 * 1000);
-const verifyOtpRateLimiter = createIpRateLimiter(12, 15 * 60 * 1000);
-const profileActionRateLimiter = createIpRateLimiter(20, 15 * 60 * 1000);
 const generateRateLimiter = createIpRateLimiter(60, 60 * 60 * 1000);
-const loginAttemptGuard = createLoginAttemptGuard({
-  maxFailures: 5,
-  windowMs: 15 * 60 * 1000,
-  lockMs: 15 * 60 * 1000,
-});
 
 function getClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || "unknown";
-}
-
-function isHttpsRequest(req: Request): boolean {
-  if (req.secure) return true;
-  const forwardedProto = (req.header("x-forwarded-proto") ?? "")
-    .split(",")[0]
-    .trim()
-    .toLowerCase();
-  if (forwardedProto === "https") return true;
-  return process.env.NODE_ENV === "production";
-}
-
-function setOwnerSessionCookie(req: Request, res: Response, rawToken: string): void {
-  res.cookie(OWNER_SESSION_COOKIE, rawToken, {
-    httpOnly: true,
-    secure: isHttpsRequest(req),
-    sameSite: "lax",
-    path: "/",
-    maxAge: OWNER_SESSION_TTL_MS,
-  });
-}
-
-function clearOwnerSessionCookie(req: Request, res: Response): void {
-  res.clearCookie(OWNER_SESSION_COOKIE, {
-    httpOnly: true,
-    secure: isHttpsRequest(req),
-    sameSite: "lax",
-    path: "/",
-  });
-}
-
-function setOwnerResetTicketCookie(req: Request, res: Response, rawToken: string): void {
-  res.cookie(OWNER_RESET_TICKET_COOKIE, rawToken, {
-    httpOnly: true,
-    secure: isHttpsRequest(req),
-    sameSite: "lax",
-    path: "/",
-    maxAge: RESET_TICKET_TTL_MS,
-  });
-}
-
-function clearOwnerResetTicketCookie(req: Request, res: Response): void {
-  res.clearCookie(OWNER_RESET_TICKET_COOKIE, {
-    httpOnly: true,
-    secure: isHttpsRequest(req),
-    sameSite: "lax",
-    path: "/",
-  });
-}
-
-function setOwnerSetupResetTicketCookie(req: Request, res: Response, rawToken: string): void {
-  res.cookie(OWNER_SETUP_RESET_TICKET_COOKIE, rawToken, {
-    httpOnly: true,
-    secure: isHttpsRequest(req),
-    sameSite: "lax",
-    path: "/",
-    maxAge: RESET_TICKET_TTL_MS,
-  });
-}
-
-function clearOwnerSetupResetTicketCookie(req: Request, res: Response): void {
-  res.clearCookie(OWNER_SETUP_RESET_TICKET_COOKIE, {
-    httpOnly: true,
-    secure: isHttpsRequest(req),
-    sameSite: "lax",
-    path: "/",
-  });
-}
-
-function verifyOwnerCsrf(req: Request): boolean {
-  if ((req.header("x-requested-with") ?? "").trim() !== "HinglishTube") {
-    return false;
-  }
-
-  const secFetchSite = (req.header("sec-fetch-site") ?? "").trim().toLowerCase();
-  if (secFetchSite === "cross-site") {
-    return false;
-  }
-
-  const expectedHost = (req.header("x-forwarded-host") || req.header("host") || "")
-    .split(",")[0]
-    .trim()
-    .toLowerCase();
-
-  const rawOrigin = (req.header("origin") ?? "").trim();
-  if (rawOrigin) {
-    try {
-      const originHost = new URL(rawOrigin).host.toLowerCase();
-      if (!expectedHost || originHost !== expectedHost) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
-  } else {
-    const rawReferer = (req.header("referer") ?? "").trim();
-    if (rawReferer) {
-      try {
-        const refHost = new URL(rawReferer).host.toLowerCase();
-        if (!expectedHost || refHost !== expectedHost) {
-          return false;
-        }
-      } catch {
-        return false;
-      }
-    }
-  }
-
-  return true;
 }
 
 async function startServer() {
@@ -977,8 +802,20 @@ async function startServer() {
   });
 
   app.post("/api/verify-key", async (req: Request, res: Response) => {
-    const apiKey = (req.header("x-api-key") ?? "").trim();
-    const provider = parseProvider(req.header("x-ai-provider"));
+    const bodyObj =
+      req.body && typeof req.body === "object"
+        ? (req.body as { provider?: unknown; key?: unknown })
+        : {};
+    const rawApiKey =
+      typeof bodyObj.key === "string" && bodyObj.key.trim()
+        ? bodyObj.key
+        : (req.header("x-api-key") ?? "");
+    const apiKey = rawApiKey.trim();
+    const provider = parseProvider(
+      typeof bodyObj.provider === "string" && bodyObj.provider.trim()
+        ? bodyObj.provider
+        : req.header("x-ai-provider")
+    );
 
     try {
       if (!provider || !ALLOWED_PROVIDERS.has(provider)) {
@@ -986,6 +823,7 @@ async function startServer() {
           ok: false,
           valid: false,
           error: "Please select one of the supported AI providers.",
+          debugDetail: "Step: Server route (POST /api/verify-key) rejected request — HTTP 400: Unsupported provider",
         });
         return;
       }
@@ -1089,1243 +927,10 @@ async function startServer() {
           valid: false,
           errorCode: "VERIFICATION_FAILED",
           error: "Could not verify this key right now. Please try again.",
-          debugDetail: `${errName}: ${safeMessage}`,
+          debugDetail: `Step: Server route (POST /api/verify-key) failed — HTTP 502 (${errName}: ${safeMessage})`,
         });
       }
     }
-  });
-
-  app.get("/api/owner/session", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.json({ loggedIn: false });
-      return;
-    }
-    res.json({
-      loggedIn: true,
-      owner: session.owner,
-      ownerAccessEnabled: session.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-    });
-  });
-
-  app.post("/api/owner/portal/status", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    res.json({
-      ok: true,
-      ownerExists: ownerAccountExists(),
-      serverKeyDetected: Boolean(getActiveOwnerGeminiKey()),
-      emailConfigured: isEmailServiceConfigured(),
-      loggedIn: Boolean(session),
-      owner: session?.owner ?? null,
-      ownerAccessEnabled: session?.ownerAccessEnabled ?? false,
-      ...(session ? { hasServerKey: Boolean(getActiveOwnerGeminiKey()) } : {}),
-    });
-  });
-
-  app.post("/api/owner/register", async (req: Request, res: Response) => {
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-    const rate = ownerRegisterRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const serverHasKey = Boolean(getActiveOwnerGeminiKey());
-    const providedGeminiKey =
-      typeof req.body?.geminiApiKey === "string" ? req.body.geminiApiKey.trim() : "";
-
-    if (!serverHasKey) {
-      if (
-        !providedGeminiKey ||
-        providedGeminiKey.length < 8 ||
-        providedGeminiKey.length > 512 ||
-        /[\r\n\0]/.test(providedGeminiKey)
-      ) {
-        res.status(400).json({
-          ok: false,
-          errorCode: "API_KEY_REQUIRED",
-          error: "Please enter a valid Google Gemini API key.",
-        });
-        return;
-      }
-
-      if (!isOwnerDataSecretConfigured()) {
-        res.status(500).json({
-          ok: false,
-          errorCode: "ENCRYPTION_NOT_CONFIGURED",
-          error: "Encryption secret (OWNER_DATA_SECRET) is not configured on the server.",
-        });
-        return;
-      }
-
-      const verification = await verifyProviderApiKey("gemini", providedGeminiKey);
-      if (verification.valid && verification.quotaExceeded) {
-        res.status(429).json({
-          ok: false,
-          errorCode: "QUOTA_EXCEEDED",
-          error: verification.message,
-        });
-        return;
-      }
-      if (!verification.valid) {
-        res.status(verification.status).json({
-          ok: false,
-          errorCode:
-            verification.errorCode ??
-            (verification.status === 401 ? "INVALID_API_KEY" : "VERIFICATION_FAILED"),
-          error: verification.message,
-        });
-        return;
-      }
-    }
-
-    const result = await registerOwnerAccount({
-      name: typeof req.body?.name === "string" ? req.body.name : "",
-      username: typeof req.body?.username === "string" ? req.body.username : "",
-      email: typeof req.body?.email === "string" ? req.body.email : "",
-      phone: typeof req.body?.phone === "string" ? req.body.phone : "",
-      password: typeof req.body?.password === "string" ? req.body.password : "",
-      confirmPassword:
-        typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "",
-      setupCode: typeof req.body?.setupCode === "string" ? req.body.setupCode : "",
-      initialGeminiKey: !serverHasKey ? providedGeminiKey : undefined,
-    });
-
-    if (!result.ok) {
-      res.status(result.status).json({
-        ok: false,
-        errorCode: result.errorCode,
-        error: result.error,
-      });
-      return;
-    }
-
-    if (!serverHasKey && providedGeminiKey) {
-      setRuntimeOwnerGeminiKey(providedGeminiKey);
-    }
-
-    const session = await createOwnerSession();
-    setOwnerSessionCookie(req, res, session.rawToken);
-    res.status(201).json({
-      ok: true,
-      owner: result.owner,
-      ownerAccessEnabled: session.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-    });
-  });
-
-  app.post("/api/owner/login", async (req: Request, res: Response) => {
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-
-    const ip = getClientIp(req);
-    const username = typeof req.body?.username === "string" ? req.body.username : "";
-    const password = typeof req.body?.password === "string" ? req.body.password : "";
-
-    const guardCheck = loginAttemptGuard.check(ip, username);
-    if (!guardCheck.allowed) {
-      res.setHeader("Retry-After", String(guardCheck.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        errorCode: "LOGIN_LOCKED",
-        retryAfterSeconds: guardCheck.retryAfterSeconds,
-        error: "Too many failed login attempts. Please wait 15 minutes before trying again.",
-      });
-      return;
-    }
-
-    const owner = await authenticateOwnerLogin(username, password);
-    if (!owner) {
-      loginAttemptGuard.recordFailure(ip, username);
-      res.status(401).json({
-        ok: false,
-        errorCode: "INVALID_CREDENTIALS",
-        error: "Invalid username or password",
-      });
-      return;
-    }
-
-    loginAttemptGuard.recordSuccess(ip, username);
-    const session = await createOwnerSession();
-    setOwnerSessionCookie(req, res, session.rawToken);
-    res.json({
-      ok: true,
-      owner,
-      ownerAccessEnabled: session.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-    });
-  });
-
-  app.post("/api/owner/forgot-password/request", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-
-    if (!isEmailServiceConfigured()) {
-      res.status(503).json({
-        ok: false,
-        errorCode: "EMAIL_NOT_CONFIGURED",
-        error: "Email service not configured",
-      });
-      return;
-    }
-
-    const rate = forgotOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        retryAfterSeconds: rate.retryAfterSeconds,
-        error: "Too many verification requests. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const identifier =
-      typeof req.body?.identifier === "string"
-        ? req.body.identifier.trim()
-        : typeof req.body?.username === "string"
-          ? req.body.username.trim()
-          : "";
-
-    if (!identifier) {
-      res.status(400).json({
-        ok: false,
-        error: "Please enter your username or email.",
-      });
-      return;
-    }
-
-    const otpReq = await requestPasswordResetOtp(identifier);
-    if (!otpReq.ok) {
-      res.setHeader("Retry-After", String(otpReq.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        errorCode: "OTP_COOLDOWN",
-        retryAfterSeconds: otpReq.retryAfterSeconds,
-        error: otpReq.error,
-      });
-      return;
-    }
-
-    if (otpReq.matched && otpReq.toEmail && otpReq.otpCode) {
-      try {
-        await sendOtpEmail({
-          to: otpReq.toEmail,
-          code: otpReq.otpCode,
-          purpose: "password_reset",
-        });
-      } catch (err: unknown) {
-        await clearPasswordResetOtp();
-        if (err instanceof EmailNotConfiguredError) {
-          res.status(503).json({
-            ok: false,
-            errorCode: "EMAIL_NOT_CONFIGURED",
-            error: "Email service not configured",
-          });
-          return;
-        }
-        console.error(
-          `[OwnerForgotPasswordEmailError] ${err instanceof Error ? err.message : "Failed"}`
-        );
-        res.status(502).json({
-          ok: false,
-          error: "Could not send verification email right now. Please try again.",
-        });
-        return;
-      }
-    }
-
-    res.json({
-      ok: true,
-      maskedEmail: otpReq.maskedEmail,
-      resendAfterSeconds: 60,
-      message:
-        "If an owner account matches, a 6-digit verification code has been sent to the saved email.",
-    });
-  });
-
-  app.post("/api/owner/forgot-password/verify-otp", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many verification attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const otp = typeof req.body?.otp === "string" ? req.body.otp : "";
-    const result = await verifyPasswordResetOtp(otp);
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    setOwnerResetTicketCookie(req, res, result.ticketToken);
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/forgot-password/complete", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-
-    const ip = getClientIp(req);
-    const rate = verifyOtpRateLimiter(ip);
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const ticketToken = getOwnerResetTicketFromRequest(req);
-    const result = await completePasswordResetWithTicket({
-      ticketToken,
-      newPassword: typeof req.body?.newPassword === "string" ? req.body.newPassword : "",
-      confirmPassword:
-        typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "",
-    });
-
-    if (!result.ok) {
-      if (result.status === 401) {
-        clearOwnerResetTicketCookie(req, res);
-      }
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    clearOwnerResetTicketCookie(req, res);
-    loginAttemptGuard.recordSuccess(ip, result.owner.username);
-    const session = await createOwnerSession();
-    setOwnerSessionCookie(req, res, session.rawToken);
-    res.json({
-      ok: true,
-      owner: result.owner,
-      ownerAccessEnabled: session.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-    });
-  });
-
-  app.post("/api/owner/logout", async (req: Request, res: Response) => {
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const token = getOwnerSessionTokenFromRequest(req);
-    await revokeOwnerSession(token);
-    clearOwnerSessionCookie(req, res);
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/logout-all", async (req: Request, res: Response) => {
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    await revokeAllOwnerSessions();
-    clearOwnerSessionCookie(req, res);
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/access-toggle", async (req: Request, res: Response) => {
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const token = getOwnerSessionTokenFromRequest(req);
-    const updated = await setOwnerSessionAccessToggle(token, Boolean(req.body?.enabled));
-    if (!updated) {
-      res.status(401).json({ ok: false, error: "Owner session required." });
-      return;
-    }
-    res.json({
-      ok: true,
-      owner: updated.owner,
-      ownerAccessEnabled: updated.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-    });
-  });
-
-  app.get("/api/owner/profile", (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    res.json({
-      ok: true,
-      owner: session.owner,
-      ownerAccessEnabled: session.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-      hasSetupCodeOverride: hasSetupCodeOverride(),
-      hasSetupCode: isSetupCodeConfigured(),
-      emailConfigured: isEmailServiceConfigured(),
-    });
-  });
-
-  app.post("/api/owner/profile", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = profileActionRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({ ok: false, error: "Too many updates. Please wait a bit." });
-      return;
-    }
-
-    const result = await updateOwnerProfileDetails({
-      name: typeof req.body?.name === "string" ? req.body.name : "",
-      username: typeof req.body?.username === "string" ? req.body.username : "",
-      phone: typeof req.body?.phone === "string" ? req.body.phone : "",
-    });
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-    res.json({ ok: true, owner: result.owner });
-  });
-
-  app.post("/api/owner/profile/email/request-otp", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    if (!isEmailServiceConfigured()) {
-      res.status(503).json({
-        ok: false,
-        errorCode: "EMAIL_NOT_CONFIGURED",
-        error: "Email service not configured",
-      });
-      return;
-    }
-    const rate = profileActionRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({ ok: false, error: "Too many attempts. Please wait a bit." });
-      return;
-    }
-
-    const otpRes = await requestOwnerEmailChangeOtp({
-      currentPassword:
-        typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "",
-      newEmail: typeof req.body?.newEmail === "string" ? req.body.newEmail : "",
-    });
-    if (!otpRes.ok) {
-      if (otpRes.retryAfterSeconds) {
-        res.setHeader("Retry-After", String(otpRes.retryAfterSeconds));
-      }
-      res.status(otpRes.status).json({
-        ok: false,
-        ...(otpRes.retryAfterSeconds
-          ? { errorCode: "OTP_COOLDOWN", retryAfterSeconds: otpRes.retryAfterSeconds }
-          : {}),
-        error: otpRes.error,
-      });
-      return;
-    }
-
-    try {
-      await sendOtpEmail({
-        to: otpRes.newEmail,
-        code: otpRes.otpCode,
-        purpose: "email_change",
-      });
-    } catch (err: unknown) {
-      await clearOwnerEmailChangeOtp();
-      if (err instanceof EmailNotConfiguredError) {
-        res.status(503).json({
-          ok: false,
-          errorCode: "EMAIL_NOT_CONFIGURED",
-          error: "Email service not configured",
-        });
-        return;
-      }
-      console.error(
-        `[OwnerEmailChangeSendError] ${err instanceof Error ? err.message : "Failed"}`
-      );
-      res.status(502).json({
-        ok: false,
-        error: "Could not send verification email right now. Please try again.",
-      });
-      return;
-    }
-
-    res.json({
-      ok: true,
-      maskedEmail: otpRes.maskedEmail,
-      resendAfterSeconds: 60,
-    });
-  });
-
-  app.post("/api/owner/profile/email/confirm", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({ ok: false, error: "Too many attempts. Please wait a bit." });
-      return;
-    }
-
-    const result = await confirmOwnerEmailChangeOtp(
-      typeof req.body?.otp === "string" ? req.body.otp : ""
-    );
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-    res.json({ ok: true, owner: result.owner });
-  });
-
-  app.post("/api/owner/profile/password", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = profileActionRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({ ok: false, error: "Too many attempts. Please wait a bit." });
-      return;
-    }
-
-    const result = await changeOwnerPassword({
-      currentPassword:
-        typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "",
-      newPassword: typeof req.body?.newPassword === "string" ? req.body.newPassword : "",
-      confirmPassword:
-        typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "",
-      keepSessionToken: getOwnerSessionTokenFromRequest(req),
-    });
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/profile/forgot-password/request", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    if (!isEmailServiceConfigured()) {
-      res.status(503).json({
-        ok: false,
-        errorCode: "EMAIL_NOT_CONFIGURED",
-        error: "Email service not configured",
-      });
-      return;
-    }
-    const rate = forgotOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        retryAfterSeconds: rate.retryAfterSeconds,
-        error: "Too many verification requests. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const otpReq = await requestPasswordResetOtp(session.owner.username);
-    if (!otpReq.ok) {
-      res.setHeader("Retry-After", String(otpReq.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        errorCode: "OTP_COOLDOWN",
-        retryAfterSeconds: otpReq.retryAfterSeconds,
-        error: otpReq.error,
-      });
-      return;
-    }
-
-    if (otpReq.matched && otpReq.toEmail && otpReq.otpCode) {
-      try {
-        await sendOtpEmail({
-          to: otpReq.toEmail,
-          code: otpReq.otpCode,
-          purpose: "password_reset",
-        });
-      } catch (err: unknown) {
-        await clearPasswordResetOtp();
-        if (err instanceof EmailNotConfiguredError) {
-          res.status(503).json({
-            ok: false,
-            errorCode: "EMAIL_NOT_CONFIGURED",
-            error: "Email service not configured",
-          });
-          return;
-        }
-        console.error(
-          `[OwnerProfileForgotPwEmailError] ${err instanceof Error ? err.message : "Failed"}`
-        );
-        res.status(502).json({
-          ok: false,
-          error: "Could not send verification email right now. Please try again.",
-        });
-        return;
-      }
-    }
-
-    res.json({
-      ok: true,
-      maskedEmail: otpReq.maskedEmail,
-      resendAfterSeconds: 60,
-    });
-  });
-
-  app.post("/api/owner/profile/forgot-password/verify-otp", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many verification attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const result = await verifyPasswordResetOtp(
-      typeof req.body?.otp === "string" ? req.body.otp : ""
-    );
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    setOwnerResetTicketCookie(req, res, result.ticketToken);
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/profile/forgot-password/complete", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const ip = getClientIp(req);
-    const rate = verifyOtpRateLimiter(ip);
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const ticketToken = getOwnerResetTicketFromRequest(req);
-    const result = await completePasswordResetWithTicket({
-      ticketToken,
-      newPassword: typeof req.body?.newPassword === "string" ? req.body.newPassword : "",
-      confirmPassword:
-        typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "",
-    });
-    if (!result.ok) {
-      if (result.status === 401) {
-        clearOwnerResetTicketCookie(req, res);
-      }
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    clearOwnerResetTicketCookie(req, res);
-    loginAttemptGuard.recordSuccess(ip, result.owner.username);
-    const nextSession = await createOwnerSession();
-    setOwnerSessionCookie(req, res, nextSession.rawToken);
-    res.json({
-      ok: true,
-      owner: result.owner,
-      ownerAccessEnabled: nextSession.ownerAccessEnabled,
-      hasServerKey: Boolean(getActiveOwnerGeminiKey()),
-    });
-  });
-
-  app.post("/api/owner/profile/setup-code", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = profileActionRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({ ok: false, error: "Too many attempts. Please wait a bit." });
-      return;
-    }
-
-    const result = await changeOwnerSetupCode({
-      currentPassword:
-        typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "",
-      newSetupCode:
-        typeof req.body?.newSetupCode === "string" ? req.body.newSetupCode : "",
-      confirmSetupCode:
-        typeof req.body?.confirmSetupCode === "string" ? req.body.confirmSetupCode : "",
-    });
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-    res.json({
-      ok: true,
-      hasSetupCodeOverride: true,
-      hasSetupCode: true,
-    });
-  });
-
-  app.post("/api/owner/profile/setup-code/forgot/request", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    if (!isEmailServiceConfigured()) {
-      res.status(503).json({
-        ok: false,
-        errorCode: "EMAIL_NOT_CONFIGURED",
-        error: "Email service not configured",
-      });
-      return;
-    }
-    const rate = forgotOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        retryAfterSeconds: rate.retryAfterSeconds,
-        error: "Too many verification requests. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const otpReq = await requestSetupCodeResetOtp();
-    if (!otpReq.ok) {
-      if (otpReq.retryAfterSeconds) {
-        res.setHeader("Retry-After", String(otpReq.retryAfterSeconds));
-      }
-      res.status(otpReq.status).json({
-        ok: false,
-        ...(otpReq.errorCode ? { errorCode: otpReq.errorCode } : {}),
-        ...(otpReq.retryAfterSeconds
-          ? { retryAfterSeconds: otpReq.retryAfterSeconds }
-          : {}),
-        error: otpReq.error,
-      });
-      return;
-    }
-
-    try {
-      await sendOtpEmail({
-        to: otpReq.toEmail,
-        code: otpReq.otpCode,
-        purpose: "setup_code_reset",
-      });
-    } catch (err: unknown) {
-      await clearSetupCodeResetOtp();
-      if (err instanceof EmailNotConfiguredError) {
-        res.status(503).json({
-          ok: false,
-          errorCode: "EMAIL_NOT_CONFIGURED",
-          error: "Email service not configured",
-        });
-        return;
-      }
-      console.error(
-        `[OwnerSetupCodeEmailError] ${err instanceof Error ? err.message : "Failed"}`
-      );
-      res.status(502).json({
-        ok: false,
-        error: "Could not send verification email right now. Please try again.",
-      });
-      return;
-    }
-
-    res.json({
-      ok: true,
-      maskedEmail: otpReq.maskedEmail,
-      resendAfterSeconds: 60,
-    });
-  });
-
-  app.post("/api/owner/profile/setup-code/forgot/verify-otp", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many verification attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const result = await verifySetupCodeResetOtp(
-      typeof req.body?.otp === "string" ? req.body.otp : ""
-    );
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    setOwnerSetupResetTicketCookie(req, res, result.ticketToken);
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/profile/setup-code/forgot/complete", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const ticketToken = getOwnerSetupResetTicketFromRequest(req);
-    const result = await completeSetupCodeResetWithTicket({
-      ticketToken,
-      newSetupCode:
-        typeof req.body?.newSetupCode === "string" ? req.body.newSetupCode : "",
-      confirmSetupCode:
-        typeof req.body?.confirmSetupCode === "string" ? req.body.confirmSetupCode : "",
-    });
-    if (!result.ok) {
-      if (result.status === 401) {
-        clearOwnerSetupResetTicketCookie(req, res);
-      }
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    clearOwnerSetupResetTicketCookie(req, res);
-    res.json({
-      ok: true,
-      hasSetupCodeOverride: true,
-      hasSetupCode: true,
-    });
-  });
-
-  app.post("/api/owner/forgot-setup-code/request", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-    if (!ownerAccountExists()) {
-      res.status(400).json({
-        ok: false,
-        errorCode: "NO_OWNER_ACCOUNT",
-        error: "No owner account exists yet. Use your configured setup code.",
-      });
-      return;
-    }
-    if (!isEmailServiceConfigured()) {
-      res.status(503).json({
-        ok: false,
-        errorCode: "EMAIL_NOT_CONFIGURED",
-        error: "Email service not configured",
-      });
-      return;
-    }
-    const rate = forgotOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        retryAfterSeconds: rate.retryAfterSeconds,
-        error: "Too many verification requests. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const otpReq = await requestSetupCodeResetOtp();
-    if (!otpReq.ok) {
-      if (otpReq.retryAfterSeconds) {
-        res.setHeader("Retry-After", String(otpReq.retryAfterSeconds));
-      }
-      res.status(otpReq.status).json({
-        ok: false,
-        ...(otpReq.errorCode ? { errorCode: otpReq.errorCode } : {}),
-        ...(otpReq.retryAfterSeconds
-          ? { retryAfterSeconds: otpReq.retryAfterSeconds }
-          : {}),
-        error: otpReq.error,
-      });
-      return;
-    }
-
-    try {
-      await sendOtpEmail({
-        to: otpReq.toEmail,
-        code: otpReq.otpCode,
-        purpose: "setup_code_reset",
-      });
-    } catch (err: unknown) {
-      await clearSetupCodeResetOtp();
-      if (err instanceof EmailNotConfiguredError) {
-        res.status(503).json({
-          ok: false,
-          errorCode: "EMAIL_NOT_CONFIGURED",
-          error: "Email service not configured",
-        });
-        return;
-      }
-      console.error(
-        `[OwnerPortalSetupCodeEmailError] ${err instanceof Error ? err.message : "Failed"}`
-      );
-      res.status(502).json({
-        ok: false,
-        error: "Could not send verification email right now. Please try again.",
-      });
-      return;
-    }
-
-    res.json({
-      ok: true,
-      maskedEmail: otpReq.maskedEmail,
-      resendAfterSeconds: 60,
-    });
-  });
-
-  app.post("/api/owner/forgot-setup-code/verify-otp", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many verification attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const result = await verifySetupCodeResetOtp(
-      typeof req.body?.otp === "string" ? req.body.otp : ""
-    );
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    setOwnerSetupResetTicketCookie(req, res, result.ticketToken);
-    res.json({ ok: true });
-  });
-
-  app.post("/api/owner/forgot-setup-code/complete", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const slug = typeof req.body?.slug === "string" ? req.body.slug : "";
-    if (!verifyOwnerPortalSlug(slug)) {
-      res.status(404).json({ ok: false });
-      return;
-    }
-    const rate = verifyOtpRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: "Too many attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const ticketToken = getOwnerSetupResetTicketFromRequest(req);
-    const result = await completeSetupCodeResetWithTicket({
-      ticketToken,
-      newSetupCode:
-        typeof req.body?.newSetupCode === "string" ? req.body.newSetupCode : "",
-      confirmSetupCode:
-        typeof req.body?.confirmSetupCode === "string" ? req.body.confirmSetupCode : "",
-    });
-    if (!result.ok) {
-      if (result.status === 401) {
-        clearOwnerSetupResetTicketCookie(req, res);
-      }
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    clearOwnerSetupResetTicketCookie(req, res);
-    res.json({ ok: true });
-  });
-
-  const handleOwnerKeyUpdate = async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const rate = ownerUpdateKeyRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        errorCode: "QUOTA_EXCEEDED",
-        error: "Too many key update attempts. Please wait a bit before trying again.",
-      });
-      return;
-    }
-
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({
-        ok: false,
-        errorCode: "AUTH_REQUIRED",
-        error: "Unauthorized.",
-      });
-      return;
-    }
-
-    const newApiKey = typeof req.body?.apiKey === "string" ? req.body.apiKey.trim() : "";
-    if (!newApiKey || newApiKey.length < 8 || newApiKey.length > 512 || /[\r\n\0]/.test(newApiKey)) {
-      res.status(400).json({
-        ok: false,
-        errorCode: "INVALID_API_KEY",
-        error: "Please paste a valid Google Gemini API key.",
-      });
-      return;
-    }
-
-    if (!isOwnerDataSecretConfigured()) {
-      res.status(500).json({
-        ok: false,
-        errorCode: "ENCRYPTION_NOT_CONFIGURED",
-        error: "Encryption secret (OWNER_DATA_SECRET) is not configured on the server.",
-      });
-      return;
-    }
-
-    const verification = await verifyProviderApiKey("gemini", newApiKey);
-    if (verification.valid && !verification.quotaExceeded) {
-      await setOwnerEncryptedGeminiKey(newApiKey);
-      setRuntimeOwnerGeminiKey(newApiKey);
-      res.json({
-        ok: true,
-        hasServerKey: true,
-        message: "Gemini API key verified and saved.",
-      });
-      return;
-    }
-
-    if (verification.valid && verification.quotaExceeded) {
-      res.status(429).json({
-        ok: false,
-        errorCode: "QUOTA_EXCEEDED",
-        error: verification.message,
-      });
-      return;
-    }
-
-    res.status(verification.status).json({
-      ok: false,
-      errorCode:
-        verification.errorCode ??
-        (verification.status === 401 ? "INVALID_API_KEY" : "VERIFICATION_FAILED"),
-      error: verification.message,
-    });
-  };
-
-  app.post("/api/owner/profile/key", handleOwnerKeyUpdate);
-  app.post("/api/owner/update-key", handleOwnerKeyUpdate);
-
-  app.post("/api/owner/delete-account", async (req: Request, res: Response) => {
-    res.setHeader("Cache-Control", "no-store");
-    if (!verifyOwnerCsrf(req)) {
-      res.status(403).json({ ok: false, error: "CSRF check failed." });
-      return;
-    }
-    const session = getValidatedOwnerSessionFromRequest(req);
-    if (!session) {
-      res.status(401).json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Unauthorized." });
-      return;
-    }
-    const rate = profileActionRateLimiter(getClientIp(req));
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
-      res.status(429).json({ ok: false, error: "Too many attempts. Please wait a bit." });
-      return;
-    }
-
-    const result = await deleteOwnerAccount({
-      currentPassword:
-        typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "",
-      confirmationText:
-        typeof req.body?.confirmationText === "string" ? req.body.confirmationText : "",
-    });
-    if (!result.ok) {
-      res.status(result.status).json({ ok: false, error: result.error });
-      return;
-    }
-
-    clearRuntimeOwnerGeminiKey();
-    clearOwnerSessionCookie(req, res);
-    clearOwnerResetTicketCookie(req, res);
-    clearOwnerSetupResetTicketCookie(req, res);
-    res.json({ ok: true });
   });
 
   app.post("/api/summarize", async (req: Request, res: Response) => {
@@ -2351,22 +956,13 @@ async function startServer() {
     }
     const auth = authResolution.auth;
 
-    if (auth.isOwner && !verifyOwnerCsrf(req)) {
-      res.status(403).json({
-        error: "CSRF check failed.",
+    const keyCheck = await ensureVerifiedUserKey(auth);
+    if (!keyCheck.ok) {
+      res.status(keyCheck.status).json({
+        errorCode: keyCheck.errorCode,
+        error: keyCheck.message,
       });
       return;
-    }
-
-    if (!auth.isOwner) {
-      const keyCheck = await ensureVerifiedUserKey(auth);
-      if (!keyCheck.ok) {
-        res.status(keyCheck.status).json({
-          errorCode: keyCheck.errorCode,
-          error: keyCheck.message,
-        });
-        return;
-      }
     }
 
     const mode = req.body?.mode === "long" ? "long" : "short";
@@ -2481,8 +1077,6 @@ async function startServer() {
     }, 10_000);
 
     try {
-      let activeOwnerModel = OWNER_PRIMARY_MODEL;
-
       // 1. Short video flow (parallel YouTube metadata + AI video analysis, never blocked on metadata)
       if (!isLongPasteMode && videoIdFromUrl) {
         let terminalEventSent = false;
@@ -2541,7 +1135,6 @@ async function startServer() {
             schemaKind: "short",
             notesLanguage,
             mediaUrl: canonicalUrl,
-            preferredOwnerModel: activeOwnerModel,
             maxRetries: 3,
             abortSignal: requestAbortController.signal,
             onOverloadRetry: (info) => {
@@ -2551,19 +1144,6 @@ async function startServer() {
                 retryAttempt: info.attempt,
                 retryMax: info.maxAttempts,
                 message: `AI service is busy, retrying (${info.attempt} of ${info.maxAttempts})...`,
-              });
-            },
-            onOwnerFallback: ({ fallbackModel, reason }) => {
-              if (reason === "rate_limit") {
-                activeOwnerModel = fallbackModel;
-              }
-              sendSSE({
-                type: "progress",
-                stage: "analyzing",
-                message:
-                  reason === "rate_limit"
-                    ? "Rate limit reached — switching to backup capacity..."
-                    : "AI service is busy, trying backup capacity...",
               });
             },
             onRateLimitWait: (info) => {
@@ -2614,16 +1194,11 @@ async function startServer() {
           if (clientDisconnected) {
             return;
           }
-          const mapped = mapProviderError(
-            shortErr,
-            auth.apiKey,
-            auth.provider,
-            auth.isOwner
-          );
+          const mapped = mapProviderError(shortErr, auth.apiKey, auth.provider);
           const rawStack =
             shortErr instanceof Error && shortErr.stack ? ` | ${shortErr.stack}` : "";
           console.error(
-            `[ShortModeError] (isOwner=${auth.isOwner}, provider=${auth.provider}) ${redactSecrets(
+            `[ShortModeError] (provider=${auth.provider}) ${redactSecrets(
               `${mapped.debugDetail}${rawStack}`,
               auth.apiKey
             )}`
@@ -2637,12 +1212,10 @@ async function startServer() {
               error: mapped.message,
             });
           } else {
-            if (!auth.isOwner && mapped.errorCode === "INVALID_API_KEY") {
+            if (mapped.errorCode === "INVALID_API_KEY") {
               evictUserKeyVerified(auth.provider, auth.apiKey);
             }
-            const hideDebug =
-              mapped.errorCode === "INVALID_API_KEY" ||
-              mapped.errorCode === "OWNER_KEY_INVALID";
+            const hideDebug = mapped.errorCode === "INVALID_API_KEY";
             sendShortTerminalSSE({
               type: "error",
               error: mapped.message,
@@ -2749,8 +1322,7 @@ async function startServer() {
           | "AUTH_REQUIRED"
           | "INVALID_API_KEY"
           | "QUOTA_EXCEEDED"
-          | "SERVICE_OVERLOADED"
-          | "OWNER_KEY_INVALID";
+          | "SERVICE_OVERLOADED";
       } | null = null;
 
       let rateLimitedInfo: {
@@ -2791,23 +1363,6 @@ async function startServer() {
             auth,
             chunk,
             notesLanguage,
-            activeOwnerModel,
-            ({ fallbackModel, reason }) => {
-              if (reason === "rate_limit") {
-                activeOwnerModel = fallbackModel;
-              }
-              sendSSE({
-                type: "progress",
-                stage: "chunk",
-                message:
-                  reason === "rate_limit"
-                    ? `Rate limit reached — processing part ${chunk.index + 1} of ${chunks.length}...`
-                    : `AI service is busy, processing part ${chunk.index + 1} of ${chunks.length}...`,
-                currentChunk: chunk.index + 1,
-                totalChunks: chunks.length,
-                durationSeconds: videoInfo.durationSeconds,
-              });
-            },
             (info) => {
               sendSSE({
                 type: "rate_limit_wait",
@@ -2840,12 +1395,7 @@ async function startServer() {
           if (isAborted() || isAbortError(chunkErr)) {
             return;
           }
-          const mappedErr = mapProviderError(
-            chunkErr,
-            auth.apiKey,
-            auth.provider,
-            auth.isOwner
-          );
+          const mappedErr = mapProviderError(chunkErr, auth.apiKey, auth.provider);
           console.error(
             `Chunk ${chunk.index} failed (provider=${auth.provider}, model=${mappedErr.model ?? "unknown"}, status=${mappedErr.status}): ${redactSecrets(mappedErr.debugDetail, auth.apiKey)}`
           );
@@ -2859,13 +1409,8 @@ async function startServer() {
             break;
           }
 
-          if (
-            (!auth.isOwner && mappedErr.errorCode === "INVALID_API_KEY") ||
-            (auth.isOwner && mappedErr.errorCode === "OWNER_KEY_INVALID")
-          ) {
-            if (!auth.isOwner && mappedErr.errorCode === "INVALID_API_KEY") {
-              evictUserKeyVerified(auth.provider, auth.apiKey);
-            }
+          if (mappedErr.errorCode === "INVALID_API_KEY") {
+            evictUserKeyVerified(auth.provider, auth.apiKey);
             fatalChunkError = {
               message: mappedErr.message,
               errorCode: mappedErr.errorCode,
@@ -2927,7 +1472,7 @@ async function startServer() {
         }
         return;
       }
-      const mapped = mapProviderError(error, auth.apiKey, auth.provider, auth.isOwner);
+      const mapped = mapProviderError(error, auth.apiKey, auth.provider);
       console.error(
         `Error summarizing request (provider=${auth.provider}, model=${mapped.model ?? "unknown"}, status=${mapped.status}): ${redactSecrets(mapped.debugDetail, auth.apiKey)}`
       );
@@ -2939,12 +1484,10 @@ async function startServer() {
           error: mapped.message,
         });
       } else {
-        if (!auth.isOwner && mapped.errorCode === "INVALID_API_KEY") {
+        if (mapped.errorCode === "INVALID_API_KEY") {
           evictUserKeyVerified(auth.provider, auth.apiKey);
         }
-        const hideDebug =
-          mapped.errorCode === "INVALID_API_KEY" ||
-          mapped.errorCode === "OWNER_KEY_INVALID";
+        const hideDebug = mapped.errorCode === "INVALID_API_KEY";
         sendSSE({
           type: "error",
           error: mapped.message,
@@ -2983,22 +1526,13 @@ async function startServer() {
     }
     const auth = authResolution.auth;
 
-    if (auth.isOwner && !verifyOwnerCsrf(req)) {
-      res.status(403).json({
-        error: "CSRF check failed.",
+    const keyCheck = await ensureVerifiedUserKey(auth);
+    if (!keyCheck.ok) {
+      res.status(keyCheck.status).json({
+        errorCode: keyCheck.errorCode,
+        error: keyCheck.message,
       });
       return;
-    }
-
-    if (!auth.isOwner) {
-      const keyCheck = await ensureVerifiedUserKey(auth);
-      if (!keyCheck.ok) {
-        res.status(keyCheck.status).json({
-          errorCode: keyCheck.errorCode,
-          error: keyCheck.message,
-        });
-        return;
-      }
     }
 
     const chunkIndex = req.body?.chunkIndex;
@@ -3057,22 +1591,20 @@ async function startServer() {
       const { chunkResult } = await processSingleTranscriptChunk(
         auth,
         targetChunk,
-        notesLanguage,
-        OWNER_PRIMARY_MODEL
+        notesLanguage
       );
       res.json({ chunk: chunkResult });
     } catch (error: unknown) {
-      const mapped = mapProviderError(error, auth.apiKey, auth.provider, auth.isOwner);
+      const mapped = mapProviderError(error, auth.apiKey, auth.provider);
       console.error(
         `Error retrying chunk (provider=${auth.provider}, model=${mapped.model ?? "unknown"}, status=${mapped.status}): ${redactSecrets(mapped.debugDetail, auth.apiKey)}`
       );
-      if (!auth.isOwner && mapped.errorCode === "INVALID_API_KEY") {
+      if (mapped.errorCode === "INVALID_API_KEY") {
         evictUserKeyVerified(auth.provider, auth.apiKey);
       }
       const hideDebug =
         mapped.errorCode === "QUOTA_EXCEEDED" ||
-        mapped.errorCode === "INVALID_API_KEY" ||
-        mapped.errorCode === "OWNER_KEY_INVALID";
+        mapped.errorCode === "INVALID_API_KEY";
       res.status(mapped.status).json({
         errorCode: mapped.errorCode,
         retryAfterSeconds: mapped.retryAfterSeconds,
@@ -3086,6 +1618,11 @@ async function startServer() {
     }
   });
 
+  // Ensure any unknown /api/* path always returns JSON 404 (never SPA HTML)
+  app.use("/api", (_req: Request, res: Response) => {
+    res.status(404).json({ error: "Not found" });
+  });
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
@@ -3096,13 +1633,40 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, "dist");
     app.use(express.static(distDir));
-    app.get("*all", (_req: Request, res: Response) => {
+    app.get("*", (req: Request, res: Response) => {
+      if (req.path === "/api" || req.path.startsWith("/api/")) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
       res.sendFile(path.join(distDir, "index.html"));
     });
   }
 
   app.listen(PORT, "0.0.0.0", () => {
+    const registeredRoutes: string[] = [];
+    const routerStack =
+      (
+        app as unknown as {
+          _router?: {
+            stack?: Array<{
+              route?: { path?: string; methods?: Record<string, boolean> };
+            }>;
+          };
+        }
+      )._router?.stack ?? [];
+    for (const layer of routerStack) {
+      if (layer.route?.path) {
+        const methods = Object.keys(layer.route.methods ?? {})
+          .filter((m) => layer.route?.methods?.[m])
+          .map((m) => m.toUpperCase())
+          .join(",");
+        registeredRoutes.push(`${methods || "ALL"} ${layer.route.path}`);
+      }
+    }
     console.log(`Server listening on http://0.0.0.0:${PORT}`);
+    console.log(
+      `Registered routes: ${registeredRoutes.join(" | ")} | ALL /api/* (404 JSON fallback)`
+    );
   });
 }
 

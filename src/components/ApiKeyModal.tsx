@@ -141,9 +141,12 @@ export function ApiKeyModal({
       const response = await fetch("/api/verify-key", {
         method: "POST",
         headers: {
-          "x-api-key": trimmedKey,
-          "x-ai-provider": provider,
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({
+          provider,
+          key: trimmedKey,
+        }),
       });
 
       const data = (await response.json().catch(() => ({}))) as {
@@ -195,9 +198,13 @@ export function ApiKeyModal({
       }
 
       setErrorMsg(t.verifyRetryError);
+      const serverDetail = data.debugDetail?.trim();
+      const routeFallbackDetail = `Step: Server route (POST /api/verify-key) failed — HTTP ${response.status}${
+        data.error ? `: ${data.error}` : ""
+      }`;
       setTechnicalDetail(
         sanitizeClientDetail(
-          data.debugDetail?.trim() || `HTTP ${response.status}`,
+          serverDetail || routeFallbackDetail,
           trimmedKey
         )
       );
@@ -207,7 +214,12 @@ export function ApiKeyModal({
         err instanceof Error
           ? `${err.name}: ${err.message || "Network request failed"}`
           : "Network request failed";
-      setTechnicalDetail(sanitizeClientDetail(fallbackReason, trimmedKey));
+      setTechnicalDetail(
+        sanitizeClientDetail(
+          `Step: Request to server route (POST /api/verify-key) failed — ${fallbackReason}`,
+          trimmedKey
+        )
+      );
     } finally {
       setVerifying(false);
     }
