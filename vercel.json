@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://hinglishtube.onrender.com/$1" }
+  ]
+}
