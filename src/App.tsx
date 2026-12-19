@@ -47,7 +47,11 @@ import {
   validateKeyMatchesProvider,
 } from "./utils/apiKeyStorage";
 import type { StoredCredentials } from "./utils/apiKeyStorage";
-import { normalizeNoteRecord, resolveNoteMode } from "./utils/noteExport";
+import {
+  extractYouTubeVideoIdFromUrl,
+  normalizeNoteRecord,
+  resolveNoteMode,
+} from "./utils/noteExport";
 import {
   MAX_UNKNOWN_AUTO_RETRIES,
   UNKNOWN_RESET_RETRY_INTERVAL_MS,
@@ -83,9 +87,18 @@ const SAMPLE_VIDEOS = [
 
 async function computeTextHashKey(
   rawText: string,
-  notesLanguage: NotesLanguage
+  notesLanguage: NotesLanguage,
+  videoUrl = ""
 ): Promise<string> {
-  const normalized = rawText.trim();
+  const normalizedText = rawText.trim();
+  const trimmedUrl = videoUrl.trim();
+  const ytId = trimmedUrl ? extractYouTubeVideoIdFromUrl(trimmedUrl) : null;
+  const canonicalUrlKey = ytId
+    ? `https://www.youtube.com/watch?v=${ytId}`
+    : trimmedUrl;
+  const normalized = canonicalUrlKey
+    ? `${normalizedText}\n__url__:${canonicalUrlKey}`
+    : normalizedText;
   try {
     if (typeof crypto !== "undefined" && crypto.subtle) {
       const encoded = new TextEncoder().encode(normalized);
@@ -334,6 +347,10 @@ export default function App() {
   const [videoTitleInput, setVideoTitleInput] = useState(
     () => initialPausedJobs.long?.customTitle ?? ""
   );
+  const [longVideoUrlInput, setLongVideoUrlInput] = useState(
+    () => initialPausedJobs.long?.url ?? ""
+  );
+  const [longVideoUrlError, setLongVideoUrlError] = useState<string | null>(null);
   const [pastedTranscript, setPastedTranscript] = useState(() => {
     const hash = initialPausedJobs.long?.transcriptHash;
     return hash ? loadPausedTranscript(hash) ?? "" : "";
@@ -366,6 +383,7 @@ export default function App() {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const longVideoUrlRef = useRef<HTMLInputElement>(null);
   const pastedTextareaRef = useRef<HTMLTextAreaElement>(null);
   const shortAbortRef = useRef<AbortController | null>(null);
   const longAbortRef = useRef<AbortController | null>(null);
@@ -505,10 +523,10 @@ export default function App() {
     const langA = a.notesLanguage ?? "hinglish";
     const langB = b.notesLanguage ?? "hinglish";
     if (langA !== langB) return false;
-    if (a.videoId && b.videoId && a.videoId === b.videoId) return true;
-    if (a.chunkCacheKey && b.chunkCacheKey && a.chunkCacheKey === b.chunkCacheKey) {
-      return true;
+    if (a.chunkCacheKey && b.chunkCacheKey) {
+      return a.chunkCacheKey === b.chunkCacheKey;
     }
+    if (a.videoId && b.videoId && a.videoId === b.videoId) return true;
     return false;
   };
 
@@ -521,8 +539,10 @@ export default function App() {
     const match = historyRef.current.find((entry) => {
       if (resolveNoteMode(entry) !== targetMode) return false;
       if ((entry.notesLanguage ?? "hinglish") !== notesLang) return false;
+      if (cacheKey && entry.chunkCacheKey) {
+        return entry.chunkCacheKey === cacheKey;
+      }
       if (videoId && entry.videoId === videoId) return true;
-      if (cacheKey && entry.chunkCacheKey === cacheKey) return true;
       return false;
     });
     return match?.id;
@@ -593,6 +613,8 @@ export default function App() {
     setUrlInput("");
     setShortInputError(null);
     setVideoTitleInput("");
+    setLongVideoUrlInput("");
+    setLongVideoUrlError(null);
     setPastedTranscript("");
     setPastedError(null);
     setMobileMenuOpen(false);
@@ -1077,11 +1099,26 @@ export default function App() {
     transcriptOverride?: string;
     notesLanguageOverride?: NotesLanguage;
     customTitleOverride?: string;
+    videoUrlOverride?: string;
     pausedJobMeta?: { autoResume: AutoResumeMode; unknownRetryCount: number };
   }) => {
     if (longAbortRef.current) {
       return;
     }
+
+    const trimmedVideoUrl = (options?.videoUrlOverride ?? longVideoUrlInput).trim();
+    if (trimmedVideoUrl && !isSingleValidYouTubeUrl(trimmedVideoUrl)) {
+      setLongVideoUrlError(t.home.validationInvalidYoutubeUrl);
+      longVideoUrlRef.current?.focus();
+      return;
+    }
+
+    const extractedLongVideoId = trimmedVideoUrl
+      ? extractYouTubeVideoIdFromUrl(trimmedVideoUrl)
+      : null;
+    const canonicalLongVideoUrl = extractedLongVideoId
+      ? `https://www.youtube.com/watch?v=${extractedLongVideoId}`
+      : "";
 
     const trimmedPasted = (options?.transcriptOverride ?? pastedTranscript).trim();
     if (looksLikeUrlInLongMode(trimmedPasted)) {
@@ -1141,7 +1178,7 @@ export default function App() {
 
     let cacheNamespaceKey =
       options?.resumeNote?.chunkCacheKey ||
-      (await computeTextHashKey(trimmedPasted, runNotesLang));
+      (await computeTextHashKey(trimmedPasted, runNotesLang, canonicalLongVideoUrl));
     activePastedMapRef.current.set(cacheNamespaceKey, trimmedPasted);
     saveResumeTranscript(cacheNamespaceKey, trimmedPasted);
 
@@ -1159,6 +1196,7 @@ export default function App() {
       (a, b) => a.index - b.index
     );
 
+    setLongVideoUrlError(null);
     setPastedError(null);
     setLongRun({
       loading: true,
@@ -1229,6 +1267,7 @@ export default function App() {
       const paused: PausedJobState = {
         id: `long-${cacheNamespaceKey}-${Date.now()}`,
         mode: "long",
+        url: canonicalLongVideoUrl || undefined,
         transcriptHash: cacheNamespaceKey,
         videoId: savedPartial?.videoId ?? baseNote?.videoId,
         customTitle: customTitle || undefined,
@@ -1265,6 +1304,7 @@ export default function App() {
         },
         body: JSON.stringify({
           mode: "long",
+          ...(canonicalLongVideoUrl ? { url: canonicalLongVideoUrl } : {}),
           pastedTranscript: trimmedPasted,
           customTitle: customTitle || undefined,
           notesLanguage: runNotesLang,
@@ -1454,8 +1494,12 @@ export default function App() {
           streamedResult = {
             id: existingId ?? `${event.videoId}-${runNotesLang}-${Date.now()}`,
             videoId: event.videoId,
-            canonicalUrl: event.canonicalUrl,
-            thumbnailUrl: event.thumbnailUrl,
+            canonicalUrl: event.canonicalUrl || canonicalLongVideoUrl,
+            thumbnailUrl:
+              event.thumbnailUrl ||
+              (extractedLongVideoId
+                ? `https://i.ytimg.com/vi/${extractedLongVideoId}/hqdefault.jpg`
+                : ""),
             channelName: event.channelName,
             durationSeconds: event.durationSeconds,
             mode: "long",
@@ -2014,6 +2058,9 @@ export default function App() {
     if (job.customTitle && !videoTitleInput.trim()) {
       setVideoTitleInput(job.customTitle);
     }
+    if (job.url && !longVideoUrlInput.trim()) {
+      setLongVideoUrlInput(job.url);
+    }
     setNotesLanguage(job.notesLanguage);
 
     await generateLongNotes({
@@ -2021,6 +2068,7 @@ export default function App() {
       transcriptOverride: transcriptText,
       notesLanguageOverride: job.notesLanguage,
       customTitleOverride: job.customTitle,
+      videoUrlOverride: job.url,
       pausedJobMeta: {
         autoResume: job.autoResume,
         unknownRetryCount: nextRetryCount,
@@ -2106,7 +2154,11 @@ export default function App() {
       loadResumeTranscript(cacheKey);
 
     if (!transcriptText && pastedTranscript.trim().length >= MIN_TRANSCRIPT_CHARS) {
-      const currentHash = await computeTextHashKey(pastedTranscript.trim(), noteLang);
+      const currentHash = await computeTextHashKey(
+        pastedTranscript.trim(),
+        noteLang,
+        targetNote.canonicalUrl || longVideoUrlInput.trim()
+      );
       if (currentHash === cacheKey || !targetNote.chunkCacheKey) {
         transcriptText = pastedTranscript.trim();
       }
@@ -2123,6 +2175,9 @@ export default function App() {
     setNotesLanguage(noteLang);
     if (!pastedTranscript.trim()) {
       setPastedTranscript(transcriptText);
+    }
+    if (targetNote.canonicalUrl && !longVideoUrlInput.trim()) {
+      setLongVideoUrlInput(targetNote.canonicalUrl);
     }
     if (
       !videoTitleInput.trim() &&
@@ -2142,6 +2197,7 @@ export default function App() {
         (targetNote.videoTitle !== "Long Video Transcript Notes"
           ? targetNote.videoTitle
           : ""),
+      videoUrlOverride: targetNote.canonicalUrl || longVideoUrlInput.trim(),
     });
   };
 
@@ -2678,6 +2734,60 @@ export default function App() {
                             placeholder={t.home.videoTitlePlaceholder}
                             className="w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl text-base lg:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15 disabled:opacity-60 transition-colors"
                           />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="long-video-url-input"
+                            className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+                          >
+                            {t.home.longVideoUrlLabel}
+                          </label>
+                          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed break-words">
+                            {t.home.longVideoUrlHelper}
+                          </p>
+                          <input
+                            ref={longVideoUrlRef}
+                            id="long-video-url-input"
+                            type="url"
+                            inputMode="url"
+                            autoComplete="off"
+                            value={longVideoUrlInput}
+                            onChange={(e) => {
+                              setLongVideoUrlInput(e.target.value);
+                              if (longVideoUrlError) setLongVideoUrlError(null);
+                            }}
+                            disabled={longRun.loading}
+                            aria-invalid={longVideoUrlError ? true : undefined}
+                            placeholder={t.home.longVideoUrlPlaceholder}
+                            className={`mt-2 w-full min-h-[44px] h-11 px-3.5 bg-zinc-50 dark:bg-zinc-950 border rounded-xl text-base lg:text-sm text-zinc-950 dark:text-zinc-50 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 disabled:opacity-60 transition-colors ${
+                              longVideoUrlError
+                                ? "border-red-500 dark:border-red-500 focus:border-red-600 focus:ring-red-600/20"
+                                : "border-zinc-300 dark:border-zinc-700 focus:border-red-600 focus:ring-red-600/15"
+                            }`}
+                          />
+                          {longVideoUrlError && (
+                            <div
+                              role="alert"
+                              className="mt-3 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl flex items-start gap-2.5 text-xs sm:text-sm text-red-900 dark:text-red-200 min-w-0"
+                            >
+                              <AlertCircle
+                                className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <span className="flex-1 min-w-0 break-words leading-relaxed">
+                                {longVideoUrlError}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={t.home.dismissError}
+                                onClick={() => setLongVideoUrlError(null)}
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-lg text-red-700/80 dark:text-red-300/80 hover:text-red-950 dark:hover:text-red-50 hover:bg-red-100/80 dark:hover:bg-red-900/50 transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 dark:focus-visible:outline-red-400"
+                              >
+                                <X className="w-[18px] h-[18px]" aria-hidden="true" />
+                              </button>
+                            </div>
+                          )}
                         </div>
 
                         <div>

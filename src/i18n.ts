@@ -61,6 +61,9 @@ export interface TranslationContent {
     videoTitleLabel: string;
     videoTitleOptional: string;
     videoTitlePlaceholder: string;
+    longVideoUrlLabel: string;
+    longVideoUrlHelper: string;
+    longVideoUrlPlaceholder: string;
     transcriptLabel: string;
     transcriptHelper: string;
     transcriptPlaceholder: string;
@@ -366,6 +369,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       videoTitleLabel: "Video title",
       videoTitleOptional: "(optional)",
       videoTitlePlaceholder: "e.g., CS50 Lecture 1 — C Programming",
+      longVideoUrlLabel: "Video link (optional)",
+      longVideoUrlHelper: "Add the YouTube link to open the video from your notes.",
+      longVideoUrlPlaceholder: "https://www.youtube.com/watch?v=...",
       transcriptLabel: "Paste the video transcript here",
       transcriptHelper:
         "On YouTube, open the video, click '...more' -> 'Show transcript', select all, copy, and paste here.",
@@ -464,7 +470,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       copyAll: "Copy",
       copied: "Copied",
       downloadMd: "Download Markdown",
-      watchOnYoutube: "Watch on YouTube",
+      watchOnYoutube: "Open video",
       tabAll: "All Sections",
       tabSummary: "Summary",
       tabNotes: "Important Notes",
@@ -763,6 +769,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           title: "6. Hosting & Technical Logs",
           paragraphs: [
             "Like most web applications, our hosting provider and server runtime may generate standard technical request and error logs (such as request timestamps, HTTP status codes, and redacted diagnostics) needed to keep the service reliable and prevent abuse.",
+            "We use privacy-friendly analytics to count visits, countries and devices. It does not use cookies for tracking and does not collect your links, transcripts, notes or API keys.",
           ],
         },
         {
@@ -876,6 +883,12 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
             "What happens if I paste a transcript in Short video mode, or a link in Long video mode?",
           answer:
             "The app shows an error and asks you to switch to the right mode. Short mode accepts only YouTube links, and Long mode accepts only pasted transcripts.",
+        },
+        {
+          id: "long-mode-video-link",
+          question: "Can I add the video link in Long mode?",
+          answer:
+            "Yes. Paste the YouTube link in the optional field and your notes will include an Open video link and clickable timestamps.",
         },
         {
           id: "separate-short-long",
@@ -1095,6 +1108,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       videoTitleLabel: "Video title",
       videoTitleOptional: "(optional)",
       videoTitlePlaceholder: "Jaise, CS50 Lecture 1 — C Programming",
+      longVideoUrlLabel: "Video link (optional)",
+      longVideoUrlHelper: "Apne notes se seedha video kholne ke liye YouTube link add karein.",
+      longVideoUrlPlaceholder: "https://www.youtube.com/watch?v=...",
       transcriptLabel: "Video ka transcript yahan paste karein",
       transcriptHelper:
         "YouTube par video kholein, '...more' -> 'Show transcript' par click karein, poora text select karke copy aur yahan paste karein.",
@@ -1194,7 +1210,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       copyAll: "Copy",
       copied: "Copied",
       downloadMd: "Download Markdown",
-      watchOnYoutube: "YouTube par dekhein",
+      watchOnYoutube: "Open video",
       tabAll: "All Sections",
       tabSummary: "Summary",
       tabNotes: "Important Notes",
@@ -1493,6 +1509,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           title: "6. Hosting aur Technical Logs",
           paragraphs: [
             "Normal web applications ki tarah, hamara hosting provider aur server runtime reliability aur abuse prevention ke liye standard technical logs (jaise request time, HTTP status, ya redacted diagnostics) record kar sakta hai.",
+            "Hum visits, countries aur devices count karne ke liye privacy-friendly analytics use karte hain. Ye tracking ke liye cookies use nahi karta aur aapke links, transcripts, notes ya API keys collect nahi karta.",
           ],
         },
         {
@@ -1606,6 +1623,12 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
             "Agar main Short video mode mein transcript paste kar doon, ya Long video mode mein link daal doon toh kya hoga?",
           answer:
             "App ek error dikhakar sahi mode par switch karne ko kahegi. Short mode sirf YouTube links accept karta hai, aur Long mode sirf pasted transcripts accept karta hai.",
+        },
+        {
+          id: "long-mode-video-link",
+          question: "Kya main Long mode mein video link add kar sakta hoon?",
+          answer:
+            "Haan. Optional field mein YouTube link paste karein aur aapke notes mein Open video link aur clickable timestamps milenge.",
         },
         {
           id: "separate-short-long",

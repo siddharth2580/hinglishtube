@@ -20,6 +20,89 @@ export function normalizeNoteRecord(note: VideoNotesResult): VideoNotesResult {
   };
 }
 
+export function extractYouTubeVideoIdFromUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    const host = parsed.hostname.toLowerCase().replace(/^(?:www|m|music)\./, "");
+    if (host === "youtu.be") {
+      const seg = parsed.pathname.split("/").filter(Boolean)[0] ?? "";
+      return /^[a-zA-Z0-9_-]{11}$/.test(seg) ? seg : null;
+    }
+    if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (parsed.pathname === "/watch") {
+        const v = parsed.searchParams.get("v") ?? "";
+        return /^[a-zA-Z0-9_-]{11}$/.test(v) ? v : null;
+      }
+      const match = parsed.pathname.match(
+        /^\/(?:shorts|embed|live|v)\/([a-zA-Z0-9_-]{11})\/?$/i
+      );
+      return match ? match[1] : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseTimestampToSeconds(rawTimestamp?: string | null): number | null {
+  if (!rawTimestamp) return null;
+  const trimmed = rawTimestamp.trim();
+  if (!trimmed) return null;
+
+  const startPart =
+    trimmed
+      .split(/\s*[-–—]\s*/)[0]
+      ?.replace(/^[\[(]+|[\])]+$/g, "")
+      .trim() ?? "";
+  if (!startPart) return null;
+
+  const hmsMatch = startPart.match(/^(\d{1,3}):([0-5]?\d):([0-5]\d)$/);
+  if (hmsMatch) {
+    return Number(hmsMatch[1]) * 3600 + Number(hmsMatch[2]) * 60 + Number(hmsMatch[3]);
+  }
+
+  const msMatch = startPart.match(/^(\d{1,3}):([0-5]\d)$/);
+  if (msMatch) {
+    return Number(msMatch[1]) * 60 + Number(msMatch[2]);
+  }
+
+  const unitMatch = startPart.match(
+    /^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?$/i
+  );
+  if (unitMatch && (unitMatch[1] || unitMatch[2] || unitMatch[3])) {
+    const hours = unitMatch[1] ? Number(unitMatch[1]) : 0;
+    const minutes = unitMatch[2] ? Number(unitMatch[2]) : 0;
+    const seconds = unitMatch[3] ? Number(unitMatch[3]) : 0;
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+
+  return null;
+}
+
+export function buildVideoTimestampUrl(
+  videoUrl?: string | null,
+  rawTimestamp?: string | null
+): string | null {
+  if (!videoUrl) return null;
+  const trimmedUrl = videoUrl.trim();
+  const seconds = parseTimestampToSeconds(rawTimestamp);
+  if (!trimmedUrl || seconds === null) return null;
+
+  try {
+    const parsed = new URL(trimmedUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    parsed.searchParams.set("t", String(seconds));
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function sanitizeFilenameTitle(title: string): string {
   const cleaned = title
     .normalize("NFKD")

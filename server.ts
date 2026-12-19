@@ -994,6 +994,16 @@ async function startServer() {
       return;
     }
 
+    if (isLongPasteMode && rawUrl.trim() && !videoIdFromUrl) {
+      res.status(400).json({
+        error:
+          "Please paste a valid YouTube video link (e.g., https://www.youtube.com/watch?v=... or https://youtu.be/...).",
+        debugDetail:
+          "ValidationError: Optional Long mode URL could not be parsed into a valid 11-character YouTube video ID.",
+      });
+      return;
+    }
+
     if (isLongPasteMode && rawPastedTranscript.length < MIN_PASTED_TRANSCRIPT_CHARS) {
       res.status(400).json({
         error: `Please paste a longer transcript (at least ${MIN_PASTED_TRANSCRIPT_CHARS} characters).`,
@@ -1275,10 +1285,13 @@ async function startServer() {
         return;
       }
 
-      const contentHash = hashTextSha256(rawPastedTranscript);
+      const cacheSeed = canonicalUrl
+        ? `${rawPastedTranscript}\n__url__:${canonicalUrl}`
+        : rawPastedTranscript;
+      const contentHash = hashTextSha256(cacheSeed);
       const effectiveCacheKey =
         requestedCacheKey ?? `paste_${contentHash}_${notesLanguage}`;
-      const pseudoVideoId = videoIdFromUrl ?? `paste_${contentHash.slice(0, 11)}`;
+      const pseudoVideoId = `paste_${contentHash.slice(0, 11)}`;
 
       const videoInfo = await videoInfoPromise;
       if (isAborted()) return;
@@ -1542,12 +1555,16 @@ async function startServer() {
     const rawPastedTranscript =
       typeof req.body?.pastedTranscript === "string" ? req.body.pastedTranscript.trim() : "";
 
+    const canonicalRetryUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : "";
+    const retryCacheSeed = canonicalRetryUrl
+      ? `${rawPastedTranscript}\n__url__:${canonicalRetryUrl}`
+      : rawPastedTranscript;
     const requestedCacheKey =
       typeof req.body?.chunkCacheKey === "string" &&
       /^[a-zA-Z0-9_-]{8,100}$/.test(req.body.chunkCacheKey)
         ? req.body.chunkCacheKey
         : videoId ??
-          (rawPastedTranscript ? `paste_${hashTextSha256(rawPastedTranscript)}_${notesLanguage}` : "");
+          (rawPastedTranscript ? `paste_${hashTextSha256(retryCacheSeed)}_${notesLanguage}` : "");
 
     if (
       !requestedCacheKey ||

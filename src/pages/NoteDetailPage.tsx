@@ -15,6 +15,7 @@ import { DownloadMenu } from "../components/DownloadMenu";
 import type { TranslationContent } from "../i18n";
 import type { VideoNotesResult } from "../types";
 import {
+  buildVideoTimestampUrl,
   copyNoteToClipboard,
   resolveNoteMode,
   shareOrCopyNote,
@@ -407,31 +408,48 @@ export function NoteDetailPage({
 
                           {chunk.importantNotes.length > 0 && (
                             <div className="space-y-4 pt-1 min-w-0">
-                              {chunk.importantNotes.map((sec, sIdx) => (
-                                <div key={`${sec.heading}-${sIdx}`} className="min-w-0">
-                                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2 min-w-0">
-                                    <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-words min-w-0">
-                                      {sec.heading}
-                                    </h4>
-                                    {sec.timestamp && (
-                                      <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
-                                        {sec.timestamp}
-                                      </span>
-                                    )}
+                              {chunk.importantNotes.map((sec, sIdx) => {
+                                const timestampHref = buildVideoTimestampUrl(
+                                  note.canonicalUrl,
+                                  sec.timestamp
+                                );
+                                return (
+                                  <div key={`${sec.heading}-${sIdx}`} className="min-w-0">
+                                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2 min-w-0">
+                                      <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-words min-w-0">
+                                        {sec.heading}
+                                      </h4>
+                                      {sec.timestamp &&
+                                        (timestampHref ? (
+                                          <a
+                                            href={timestampHref}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 -my-2 sm:my-0 text-xs font-mono tabular-nums text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline decoration-red-300 dark:decoration-red-800 hover:decoration-red-600 dark:hover:decoration-red-400 underline-offset-2 shrink-0 transition-colors"
+                                          >
+                                            <span>{sec.timestamp}</span>
+                                            <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                          </a>
+                                        ) : (
+                                          <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+                                            {sec.timestamp}
+                                          </span>
+                                        ))}
+                                    </div>
+                                    <ul className="mt-2 space-y-2 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                                      {sec.points.map((point, pIdx) => (
+                                        <li key={pIdx} className="flex items-start gap-3 min-w-0">
+                                          <span
+                                            aria-hidden="true"
+                                            className="mt-2.5 w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 shrink-0"
+                                          />
+                                          <span className="min-w-0 break-words">{point}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
                                   </div>
-                                  <ul className="mt-2 space-y-2 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
-                                    {sec.points.map((point, pIdx) => (
-                                      <li key={pIdx} className="flex items-start gap-3 min-w-0">
-                                        <span
-                                          aria-hidden="true"
-                                          className="mt-2.5 w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 shrink-0"
-                                        />
-                                        <span className="min-w-0 break-words">{point}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              ))}
+                                );
+                              })}
                             </div>
                           )}
                         </div>
@@ -442,6 +460,10 @@ export function NoteDetailPage({
                   <div className="mt-5 divide-y divide-zinc-100 dark:divide-zinc-800">
                     {note.importantNotes.map((section, idx) => {
                       const sectionNumber = String(idx + 1).padStart(2, "0");
+                      const timestampHref = buildVideoTimestampUrl(
+                        note.canonicalUrl,
+                        section.timestamp
+                      );
                       return (
                         <div
                           key={`${section.heading}-${idx}`}
@@ -454,11 +476,22 @@ export function NoteDetailPage({
                               </span>
                               {section.heading}
                             </h3>
-                            {section.timestamp && (
-                              <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
-                                {section.timestamp}
-                              </span>
-                            )}
+                            {section.timestamp &&
+                              (timestampHref ? (
+                                <a
+                                  href={timestampHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 -my-2 sm:my-0 text-xs font-mono tabular-nums text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline decoration-red-300 dark:decoration-red-800 hover:decoration-red-600 dark:hover:decoration-red-400 underline-offset-2 shrink-0 transition-colors"
+                                >
+                                  <span>{section.timestamp}</span>
+                                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                </a>
+                              ) : (
+                                <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+                                  {section.timestamp}
+                                </span>
+                              ))}
                           </div>
 
                           <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">

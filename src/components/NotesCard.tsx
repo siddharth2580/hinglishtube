@@ -15,7 +15,9 @@ import {
 import type { TranslationContent } from "../i18n";
 import type { ChunkNoteResult, VideoNotesResult } from "../types";
 import {
+  buildVideoTimestampUrl,
   copyNoteToClipboard,
+  extractYouTubeVideoIdFromUrl,
   formatNotesMarkdown,
   resolveNoteMode,
   shareOrCopyNote,
@@ -69,10 +71,12 @@ function formatDuration(totalSeconds: number): string {
 function ChunkSection({
   chunk,
   t,
+  videoUrl,
   onRetry,
 }: {
   chunk: ChunkNoteResult;
   t: TranslationContent["notesCard"];
+  videoUrl?: string;
   onRetry?: (chunkIndex: number) => void;
 }) {
   const [showDetail, setShowDetail] = useState(false);
@@ -156,18 +160,31 @@ function ChunkSection({
 
       {chunk.importantNotes.length > 0 && (
         <div className="space-y-4 pt-1 min-w-0">
-          {chunk.importantNotes.map((sec, sIdx) => (
-            <div key={`${sec.heading}-${sIdx}`} className="min-w-0">
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2 min-w-0">
-                <h5 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-words min-w-0">
-                  {sec.heading}
-                </h5>
-                {sec.timestamp && (
-                  <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
-                    {sec.timestamp}
-                  </span>
-                )}
-              </div>
+          {chunk.importantNotes.map((sec, sIdx) => {
+            const timestampHref = buildVideoTimestampUrl(videoUrl, sec.timestamp);
+            return (
+              <div key={`${sec.heading}-${sIdx}`} className="min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-2 min-w-0">
+                  <h5 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 break-words min-w-0">
+                    {sec.heading}
+                  </h5>
+                  {sec.timestamp &&
+                    (timestampHref ? (
+                      <a
+                        href={timestampHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 -my-2 sm:my-0 text-xs font-mono tabular-nums text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline decoration-red-300 dark:decoration-red-800 hover:decoration-red-600 dark:hover:decoration-red-400 underline-offset-2 shrink-0 transition-colors"
+                      >
+                        <span>{sec.timestamp}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+                        {sec.timestamp}
+                      </span>
+                    ))}
+                </div>
               <ul className="mt-2 space-y-2 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
                 {sec.points.map((point, pIdx) => (
                   <li key={pIdx} className="flex items-start gap-3 min-w-0">
@@ -180,7 +197,8 @@ function ChunkSection({
                 ))}
               </ul>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -380,7 +398,9 @@ export function NotesCard({
               )}
               {result.canonicalUrl && (
                 <>
-                  <span className="font-mono tabular-nums break-all">{result.videoId}</span>
+                  <span className="font-mono tabular-nums break-all">
+                    {extractYouTubeVideoIdFromUrl(result.canonicalUrl) ?? result.videoId}
+                  </span>
                   <span aria-hidden="true">·</span>
                 </>
               )}
@@ -646,6 +666,7 @@ export function NotesCard({
                       key={chunk.index}
                       chunk={chunk}
                       t={t}
+                      videoUrl={result.canonicalUrl}
                       onRetry={onRetryChunk}
                     />
                   ))}
@@ -661,6 +682,10 @@ export function NotesCard({
                 <div className="mt-5 divide-y divide-zinc-100 dark:divide-zinc-800">
                   {result.importantNotes.map((section, idx) => {
                     const sectionNumber = String(idx + 1).padStart(2, "0");
+                    const timestampHref = buildVideoTimestampUrl(
+                      result.canonicalUrl,
+                      section.timestamp
+                    );
                     return (
                       <div
                         key={`${section.heading}-${idx}`}
@@ -673,11 +698,22 @@ export function NotesCard({
                             </span>
                             {section.heading}
                           </h4>
-                          {section.timestamp && (
-                            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
-                              {section.timestamp}
-                            </span>
-                          )}
+                          {section.timestamp &&
+                            (timestampHref ? (
+                              <a
+                                href={timestampHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 -my-2 sm:my-0 text-xs font-mono tabular-nums text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline decoration-red-300 dark:decoration-red-800 hover:decoration-red-600 dark:hover:decoration-red-400 underline-offset-2 shrink-0 transition-colors"
+                              >
+                                <span>{section.timestamp}</span>
+                                <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                              </a>
+                            ) : (
+                              <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+                                {section.timestamp}
+                              </span>
+                            ))}
                         </div>
 
                         <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
