@@ -6,7 +6,7 @@
 
 [Live Site](https://hinglishtube.vercel.app/) · [Notes Extension](https://notes-chrome-extension.vercel.app/) · [Creator](https://siddharthproduction.vercel.app/)
 
-A product of **Siddharth Productions** · Built by Siddharth Sharma
+A product of **Siddharth Productions** · Built by Siddharth
 
 </div>
 
