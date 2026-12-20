@@ -66,6 +66,8 @@ export interface TranslationContent {
     longVideoUrlPlaceholder: string;
     transcriptLabel: string;
     transcriptHelper: string;
+    notesExtensionPrompt: string;
+    notesExtensionLinkLabel: string;
     transcriptPlaceholder: string;
     getNotesBtn: string;
     processingBtn: string;
@@ -239,6 +241,7 @@ export interface TranslationContent {
     legalCol: string;
     connectCol: string;
     websiteLink: string;
+    notesExtensionLink: string;
     termsLink: string;
     privacyLink: string;
     copyright: string;
@@ -259,6 +262,10 @@ export interface TranslationContent {
     modesShortBody: string;
     modesLongTitle: string;
     modesLongBody: string;
+    notesExtTitle: string;
+    notesExtBody: string;
+    notesExtNote: string;
+    notesExtCta: string;
     featuresTitle: string;
     featuresList: string[];
     tipsTitle: string;
@@ -318,7 +325,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       closeAria: "Close API key dialog",
       providerLabel: "AI Provider",
       longModeOnlyHint:
-        "This provider works in Long video mode (pasted transcript). Short video links require Google Gemini.",
+        "This provider works in Long video mode (paste any video, lecture, class recording, meeting or podcast transcript). Short video mode needs a YouTube link and works only with Google Gemini API keys.",
       apiKeyLabel: "API key",
       showKeyAria: "Show key",
       hideKeyAria: "Hide key",
@@ -355,9 +362,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       technicalDetailsHide: "Hide technical details",
     },
     home: {
-      heroTitle: "Turn any YouTube video into crisp study notes.",
+      heroTitle: "Turn any video or transcript into crisp study notes.",
       heroSubtitle:
-        "Choose Short video for a direct YouTube link, or Long video to paste a full transcript and generate structured notes in Hinglish or English.",
+        "Choose Short video for a YouTube link (Google Gemini API key only), or Long video to paste the transcript of any video, lecture, class recording, meeting or podcast with any supported provider.",
       modeShort: "Short video",
       modeLong: "Long video",
       notesLanguageLabel: "Notes language:",
@@ -372,9 +379,12 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       longVideoUrlLabel: "Video link (optional)",
       longVideoUrlHelper: "Add the YouTube link to open the video from your notes.",
       longVideoUrlPlaceholder: "https://www.youtube.com/watch?v=...",
-      transcriptLabel: "Paste the video transcript here",
+      transcriptLabel: "Paste any transcript here",
       transcriptHelper:
-        "On YouTube, open the video, click '...more' -> 'Show transcript', select all, copy, and paste here.",
+        "Paste the transcript of any video, lecture, class recording, meeting or podcast (works with Google Gemini, OpenAI, Anthropic, OpenRouter, and Groq). On YouTube, click '...more' -> 'Show transcript', copy, and paste here.",
+      notesExtensionPrompt:
+        "No transcript? Record your class with the Notes Chrome extension to get a timestamped transcript.",
+      notesExtensionLinkLabel: "Get Notes extension",
       transcriptPlaceholder:
         "Paste copied transcript lines here (with or without timestamps)...",
       getNotesBtn: "Get Notes",
@@ -404,7 +414,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       validationShortTranscript:
         "Please paste at least 200 characters of transcript text so meaningful notes can be generated.",
       shortUnsupportedProvider:
-        "Short video mode with a link is not supported by this provider. Please use Long video mode and paste the transcript.",
+        "Short video mode works only with Google Gemini API keys (the only supported provider that can analyze a video directly from its link). Please switch to Google Gemini, or use Long video mode and paste any transcript.",
       openApiKeyBtn: "Open API key settings",
       apiKeyRequiredToast: "Please add your API key to generate notes.",
       apiKeyRequiredInline:
@@ -537,7 +547,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       clearAll: "Clear all",
       emptyTitle: "No saved notes yet",
       emptyBody:
-        "Generate notes from a short YouTube video or a pasted long-video transcript on the home page, and they will stay saved here.",
+        "Generate notes from a short YouTube video link (Google Gemini) or any pasted transcript in Long video mode on the home page, and they will stay saved here.",
       emptyCta: "Create your first note",
       noMatchesTitle: "No matching notes",
       noMatchesBody: "Try a different keyword or clear the search box.",
@@ -571,6 +581,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       legalCol: "Legal",
       connectCol: "Connect",
       websiteLink: "Website",
+      notesExtensionLink: "Notes Extension",
       termsLink: "Terms & Conditions",
       privacyLink: "Privacy Policy",
       copyright: "© 2026 Siddharth Productions. All rights reserved.",
@@ -580,10 +591,10 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
     about: {
       pageTitle: "About HinglishTube",
       pageSubtitle:
-        "A fast, distraction-free study companion that converts YouTube videos and long transcripts into structured Hinglish or English notes.",
+        "A fast, distraction-free study companion that converts YouTube videos and any transcript into structured Hinglish or English notes.",
       whatTitle: "What HinglishTube is",
       whatBody:
-        "HinglishTube is a web application built to help students, developers, and lifelong learners convert YouTube lectures, tutorials, podcasts, and talks into organized study notes. Instead of scrubbing through long timelines to revise what you watched, you get a concise summary, timestamped topic notes, key takeaways, and explained terminology in either conversational Roman Hinglish or clear English.",
+        "HinglishTube is a web application built to help students, developers, and lifelong learners convert YouTube videos, lectures, class recordings, meetings, podcasts, and talks into organized study notes. Instead of scrubbing through long timelines to revise what you watched, you get a concise summary, timestamped topic notes, key takeaways, and explained terminology in either conversational Roman Hinglish or clear English.",
       whyTitle: "Why it exists",
       whyBody:
         "Most learners in India and around the world understand concepts fastest when notes read the way we naturally think and revise — clear English terminology blended with conversational Hindi (Hinglish), or crisp structured English. Watching a 2-hour lecture is easy once, but revising it later without clean notes takes hours. HinglishTube solves that gap in seconds.",
@@ -591,15 +602,15 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       howSteps: [
         {
           title: "1. Choose Short or Long video",
-          body: "Select Short video if you want to summarize a quick YouTube clip directly from its link, or switch to Long video for lengthy lectures, podcasts, and full courses.",
+          body: "Select Short video to analyze a YouTube link directly (Google Gemini API key only), or switch to Long video to paste the transcript of any video, lecture, class recording, meeting or podcast using any supported provider.",
         },
         {
-          title: "2. Paste a YouTube link or the transcript",
-          body: "In Short video mode, paste the public YouTube link. In Long video mode, copy the transcript directly from YouTube ('Show transcript') and paste it — our parser automatically strips hidden accessibility duration text and cleans timestamps.",
+          title: "2. Paste a YouTube link or any transcript",
+          body: "In Short video mode, paste a public YouTube link. In Long video mode, paste any transcript — from YouTube ('Show transcript'), a lecture, class recording, meeting, or podcast. Our parser automatically cleans timestamps and removes hidden formatting text.",
         },
         {
           title: "3. Your AI provider generates structured notes",
-          body: "Our backend sends your video or chunked transcript to your selected AI provider using your API key, generating a TLDR, cohesive summary, timestamped important notes, key takeaways, and key terms in Hinglish or English.",
+          body: "Our backend sends your YouTube link (with Google Gemini) or chunked transcript (with Google Gemini, OpenAI, Anthropic, OpenRouter, or Groq) using your API key to generate a TLDR, cohesive summary, timestamped important notes, key takeaways, and key terms in Hinglish or English.",
         },
         {
           title: "4. Read, copy, download, or save the notes",
@@ -609,13 +620,19 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       modesTitle: "Short vs Long video explained",
       modesShortTitle: "Short video mode",
       modesShortBody:
-        "Best for quick explainers, coding overviews, and short talks. Just paste a public YouTube link and a video-capable AI provider analyzes it directly to extract crisp notes.",
+        "Needs a public YouTube link and works only with Google Gemini API keys — Google Gemini is the only supported provider that can analyze a video directly from its link. Best for quick explainers, coding overviews, and short talks.",
       modesLongTitle: "Long video mode",
       modesLongBody:
-        "Built specifically for 30-minute to multi-hour lectures. Long videos use a pasted transcript, which is much faster, avoids cloud IP blocks from YouTube, and processes text reliably in ~8,000-word chunks with live streaming and per-chunk caching.",
+        "Works with every supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, Groq) and is not limited to YouTube. Paste the transcript of any video, lecture, class recording, meeting or podcast — our parser processes long text reliably in ~8,000-word chunks with live streaming and per-chunk caching. You can also add an optional YouTube link if you want an Open video link and clickable timestamps.",
+      notesExtTitle: "No transcript? Use the Notes extension",
+      notesExtBody:
+        "Notes is a free Chrome extension (desktop Chrome only) that records the audio of an online class tab in the background and creates a complete, timestamped transcript. It is built for LMS and class recordings that do not provide transcripts. It works with your own Google Gemini API key, and the audio is sent directly from your browser to Google, not through our server. When the recording ends, copy the transcript and paste it into Long video mode here to get notes.",
+      notesExtNote:
+        "Live streams are not supported, and some course platforms that use DRM may block audio capture. Use it only for content you are authorized to access, for personal study.",
+      notesExtCta: "Get Notes extension",
       featuresTitle: "Key Features",
       featuresList: [
-        "Dual-mode workflow: direct YouTube link for short videos and clean pasted-transcript chunking for long videos.",
+        "Dual-mode workflow: direct YouTube link in Short mode (Google Gemini only) and chunked transcript notes for any video, lecture, class recording, meeting or podcast in Long mode (all 5 supported providers).",
         "Independent output language choice (Roman Hinglish or English) plus a full EN / HI website interface toggle.",
         "Smart YouTube transcript cleaner that automatically strips glued accessibility labels (like '44 seconds' or '1 minute, 9 seconds'), noise tags, and preserves timestamps.",
         "Live Server-Sent Events (SSE) streaming with sequential chunk processing, automatic rate-limit fallback, and per-chunk retry.",
@@ -625,14 +642,14 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       tipsTitle: "Tips for best results",
       tipsList: [
         "In Long video mode, add an optional Video title if you want your saved note organized cleanly right away.",
-        "Copy the transcript straight from YouTube's 'Show transcript' panel — timestamps do not need manual cleanup.",
+        "Paste any transcript — from lectures, class recordings, meetings, podcasts, or YouTube's 'Show transcript' panel — timestamps do not need manual cleanup.",
         "Use the Notes language toggle to get Roman Hinglish explanations for complex English technical lectures, or pure English for formal documentation.",
         "Download finished notes as .md files to import directly into Notion, Obsidian, or GitHub study repositories.",
       ],
       limitsTitle: "Limitations",
       limitsList: [
         "AI-generated notes can contain mistakes or miss nuance — always verify critical facts, code, or formulas against the original source.",
-        "Only public YouTube videos work in Short video mode (private, unlisted, or age-restricted videos cannot be accessed).",
+        "Short video mode accepts only public YouTube videos and requires a Google Gemini API key (private, unlisted, or age-restricted videos cannot be accessed). Long video mode works with every supported provider and accepts any transcript.",
         "Output quality depends directly on the original video's audio clarity or the accuracy of its captions/transcript.",
       ],
       creatorTitle: "About the creator",
@@ -658,14 +675,14 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "service",
           title: "2. Description of the Service",
           paragraphs: [
-            "HinglishTube is a web tool operated by Siddharth Productions (operator of HinglishTube) that generates AI-written summaries, timestamped study notes, takeaways, and key term explanations from public YouTube video links and user-provided transcripts using your selected AI provider API key.",
+            "HinglishTube is a web tool operated by Siddharth Productions (operator of HinglishTube) that generates AI-written summaries, timestamped study notes, takeaways, and key term explanations using your own API key. Short video mode accepts public YouTube video links and works only with Google Gemini API keys (the only supported provider that can analyze a video directly from its link). Long video mode is not limited to YouTube: it accepts any user-provided transcript (such as from any video, lecture, class recording, meeting or podcast) and works with every supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, and Groq).",
           ],
         },
         {
           id: "acceptable-use",
           title: "3. Acceptable Use",
           paragraphs: [
-            "You may use HinglishTube strictly for lawful personal, study, research, and educational purposes. You agree not to abuse the service, attempt to bypass rate limits, disrupt or overload the backend, automate bulk scraping, or use the application for any unlawful purpose.",
+            "You may use HinglishTube strictly for lawful personal, study, research, and educational purposes. You agree not to abuse the service, attempt to bypass rate limits, disrupt or overload the backend, automate bulk scraping, or use the application for any unlawful purpose. Do not share or resell recorded or transcribed course material.",
           ],
         },
         {
@@ -703,6 +720,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           paragraphs: [
             "HinglishTube relies on third-party infrastructure and APIs, including the AI provider whose API key you use and YouTube for public video references. You are solely responsible for safeguarding your API key, complying with your AI provider's terms and policies, and any usage, quotas, or charges incurred under your key.",
             "Your use of YouTube links and AI provider APIs remains subject to YouTube's and your chosen AI provider's own terms of service and policies.",
+            "The Notes Chrome extension is a separate companion tool by Siddharth Productions with its own privacy practices. You must use it only for content you are authorized to access and must follow your course platform's terms.",
           ],
         },
         {
@@ -737,7 +755,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "data-processed",
           title: "2. Information You Submit",
           paragraphs: [
-            "When you submit a YouTube video link (in Short video mode) or paste transcript text and an optional video title (in Long video mode), that input is sent to our server and forwarded to the AI provider corresponding to your API key solely to generate your requested notes.",
+            "When you submit a YouTube video link (in Short video mode, processed only via your Google Gemini API key) or paste any transcript text — from a video, lecture, class recording, meeting or podcast — with an optional video title (in Long video mode, processed via Google Gemini, OpenAI, Anthropic, OpenRouter, or Groq), that input is sent to our server and forwarded to the AI provider corresponding to your API key solely to generate your requested notes. An optional YouTube link added in Long mode is stored only in your note and is never sent to the AI provider.",
             "Siddharth Productions (operator of HinglishTube) does not store your submitted links, transcripts, or generated notes in any server database.",
           ],
         },
@@ -776,19 +794,26 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "provider-privacy",
           title: "7. AI Provider Processing",
           paragraphs: [
-            "Content sent to your chosen AI provider for note generation (the YouTube video URL or pasted transcript text) is processed by that AI provider according to its own Privacy Policy and API terms.",
+            "Content sent to your chosen AI provider for note generation (the YouTube video link in Short mode with Google Gemini, or the pasted transcript text in Long mode with any supported provider) is processed by that AI provider according to its own Privacy Policy and API terms.",
+          ],
+        },
+        {
+          id: "notes-extension",
+          title: "8. Notes Extension",
+          paragraphs: [
+            "Notes extension: it is a separate tool. It stores your API key and transcripts in your browser and sends audio directly from your browser to Google using your own key. It does not send audio to our servers. HinglishTube only receives a transcript if you paste it here.",
           ],
         },
         {
           id: "children",
-          title: "8. Children's Privacy",
+          title: "9. Children's Privacy",
           paragraphs: [
             "HinglishTube is not intended for children under the age of 13, and Siddharth Productions (operator of HinglishTube) does not knowingly collect personal information from children under 13.",
           ],
         },
         {
           id: "contact",
-          title: "9. Contact & Policy Changes",
+          title: "10. Contact & Policy Changes",
           paragraphs: [
             "Siddharth Productions (operator of HinglishTube) may revise this Privacy Policy when the app changes, updating the 'Last updated' date at the top of this page. For privacy questions or feedback, please reach out through the social media links in the footer or About page.",
           ],
@@ -809,7 +834,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "what-is-hinglishtube",
           question: "What is HinglishTube?",
           answer:
-            "A tool that turns YouTube videos into a summary, timestamped notes, key takeaways, and key terms using AI.",
+            "A tool that turns YouTube links (Short mode, Google Gemini only) or any pasted video, lecture, class recording, meeting or podcast transcript (Long mode, all supported providers) into a summary, timestamped notes, key takeaways, and key terms using AI.",
         },
         {
           id: "need-api-key",
@@ -821,7 +846,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "supported-providers",
           question: "Which providers are supported?",
           answer:
-            "Google Gemini, OpenAI, Anthropic, OpenRouter and Groq. The key must be valid and is verified when you save it.",
+            "Google Gemini, OpenAI, Anthropic, OpenRouter and Groq. Short video mode works only with Google Gemini API keys. Long video mode works with every supported provider.",
         },
         {
           id: "any-provider-key",
@@ -836,10 +861,16 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
             "Each provider issues keys in its own format. Select the provider that issued your key, paste the key again, and verify.",
         },
         {
+          id: "short-mode-api-key",
+          question: "Which API key do I need for Short video mode?",
+          answer:
+            "Short video mode needs a Google Gemini API key, because it analyzes the YouTube video directly from its link.",
+        },
+        {
           id: "short-mode-unsupported-key",
           question: "Why does Short video mode not work with my key?",
           answer:
-            "Analyzing a video directly from its link needs a provider that supports video input. If your provider does not, use Long video mode and paste the transcript instead.",
+            "Short video mode works only with Google Gemini API keys, the only supported provider that can analyze a video directly from its link. If you use OpenAI, Anthropic, OpenRouter or Groq, switch to Long video mode and paste any transcript instead.",
         },
         {
           id: "is-api-key-safe",
@@ -869,20 +900,37 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "short-vs-long",
           question: "What is the difference between Short and Long video mode?",
           answer:
-            "Short mode takes a YouTube link and analyzes the video directly. Long mode takes a pasted transcript, which is faster and more reliable for lengthy videos.",
+            "Short mode needs a YouTube link and works only with Google Gemini API keys to analyze the video directly. Long mode works with every supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, Groq) and is not limited to YouTube — paste the transcript of any video, lecture, class recording, meeting or podcast and get notes.",
+        },
+        {
+          id: "long-mode-non-youtube",
+          question: "Can I use Long video mode for videos that are not on YouTube?",
+          answer:
+            "Yes. Paste the transcript of any video, lecture, class recording or meeting, and choose any supported provider.",
         },
         {
           id: "how-to-get-transcript",
           question: "How do I get a video's transcript?",
           answer:
-            "Open the video on YouTube, click '...more' under the description, choose 'Show transcript', select all the text, copy it, and paste it into the Long video box.",
+            "You can paste a transcript from any source — a lecture, class recording, meeting, podcast, or video. For YouTube videos, open the video, click '...more' under the description, choose 'Show transcript', select all the text, copy it, and paste it into the Long video box.",
+        },
+        {
+          id: "class-video-no-transcript",
+          question: "What if my class video has no transcript?",
+          answer:
+            "Use the Notes Chrome extension. It records the class audio and creates a timestamped transcript, which you can paste into Long video mode.",
+        },
+        {
+          id: "notes-extension-mobile",
+          question: "Does the Notes extension work on mobile?",
+          answer: "No. It works on Chrome for desktop only.",
         },
         {
           id: "mode-mismatch",
           question:
             "What happens if I paste a transcript in Short video mode, or a link in Long video mode?",
           answer:
-            "The app shows an error and asks you to switch to the right mode. Short mode accepts only YouTube links, and Long mode accepts only pasted transcripts.",
+            "The app shows an error and asks you to switch to the right mode. Short mode accepts only YouTube links (Google Gemini API key only), and Long mode accepts any pasted transcript (with all supported providers).",
         },
         {
           id: "long-mode-video-link",
@@ -1057,7 +1105,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       closeAria: "API key dialog band karein",
       providerLabel: "AI Provider",
       longModeOnlyHint:
-        "Ye provider Long video mode (transcript paste) mein kaam karta hai. Short video links ke liye Google Gemini zaroori hai.",
+        "Ye provider Long video mode mein kaam karta hai (kisi bhi video, lecture, class recording, meeting ya podcast ka transcript paste karein). Short video mode ke liye YouTube link aur sirf Google Gemini API key zaroori hai.",
       apiKeyLabel: "API key",
       showKeyAria: "Key dikhayein",
       hideKeyAria: "Key chhupayein",
@@ -1094,9 +1142,9 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       technicalDetailsHide: "Technical details chhupayein",
     },
     home: {
-      heroTitle: "Kisi bhi YouTube video ko crisp study notes mein badlein.",
+      heroTitle: "Kisi bhi video ya transcript ko crisp study notes mein badlein.",
       heroSubtitle:
-        "Short video mein seedha YouTube link paste karein, ya Long video mode mein poora transcript paste karke Hinglish ya English mein structured notes banayein.",
+        "Short video mein YouTube link daalein (sirf Google Gemini API key), ya Long video mode mein kisi bhi video, lecture, class recording, meeting ya podcast ka transcript paste karke kisi bhi supported provider se Hinglish ya English mein notes banayein.",
       modeShort: "Short video",
       modeLong: "Long video",
       notesLanguageLabel: "Notes ki language:",
@@ -1111,9 +1159,12 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       longVideoUrlLabel: "Video link (optional)",
       longVideoUrlHelper: "Apne notes se seedha video kholne ke liye YouTube link add karein.",
       longVideoUrlPlaceholder: "https://www.youtube.com/watch?v=...",
-      transcriptLabel: "Video ka transcript yahan paste karein",
+      transcriptLabel: "Koi bhi transcript yahan paste karein",
       transcriptHelper:
-        "YouTube par video kholein, '...more' -> 'Show transcript' par click karein, poora text select karke copy aur yahan paste karein.",
+        "Kisi bhi video, lecture, class recording, meeting ya podcast ka transcript paste karein (Google Gemini, OpenAI, Anthropic, OpenRouter aur Groq sabhi ke saath kaam karta hai). YouTube par '...more' -> 'Show transcript' se copy karke yahan paste karein.",
+      notesExtensionPrompt:
+        "Transcript nahi hai? Timestamped transcript paane ke liye Notes Chrome extension se apni class record karein.",
+      notesExtensionLinkLabel: "Notes extension lein",
       transcriptPlaceholder:
         "Copy kiya hua transcript yahan paste karein (timestamps ke saath ya bina timestamps)...",
       getNotesBtn: "Get Notes",
@@ -1144,7 +1195,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       validationShortTranscript:
         "Kam se kam 200 characters ka transcript paste karein taaki sahi notes ban sakein.",
       shortUnsupportedProvider:
-        "Short video mode mein link ke saath ye provider supported nahi hai. Kripya Long video mode use karein aur transcript paste karein.",
+        "Short video mode sirf Google Gemini API keys ke saath kaam karta hai (yahi ek supported provider hai jo link se seedha video analyze kar sakta hai). Kripya Google Gemini chunein, ya Long video mode mein koi bhi transcript paste karein.",
       openApiKeyBtn: "API key settings kholein",
       apiKeyRequiredToast: "Notes banane ke liye pehle apni API key add karein.",
       apiKeyRequiredInline:
@@ -1277,7 +1328,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       clearAll: "Clear all",
       emptyTitle: "Abhi koi saved note nahi hai",
       emptyBody:
-        "Home page par kisi short YouTube video ya pasted transcript se notes banayein — wo yahan save ho jayenge.",
+        "Home page par Short YouTube video link (Google Gemini) ya Long video mode mein kisi bhi pasted transcript se notes banayein — wo yahan save ho jayenge.",
       emptyCta: "Pehla note banayein",
       noMatchesTitle: "Koi matching note nahi mila",
       noMatchesBody: "Koi aur keyword try karein ya search box clear karein.",
@@ -1311,6 +1362,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       legalCol: "Legal",
       connectCol: "Connect",
       websiteLink: "Website",
+      notesExtensionLink: "Notes Extension",
       termsLink: "Terms & Conditions",
       privacyLink: "Privacy Policy",
       copyright: "© 2026 Siddharth Productions. All rights reserved.",
@@ -1320,10 +1372,10 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
     about: {
       pageTitle: "HinglishTube ke Baare Mein",
       pageSubtitle:
-        "Ek tez aur clean study companion jo YouTube videos aur lambe transcripts ko structured Hinglish ya English notes mein badalta hai.",
+        "Ek tez aur clean study companion jo YouTube videos aur kisi bhi transcript ko structured Hinglish ya English notes mein badalta hai.",
       whatTitle: "HinglishTube kya hai",
       whatBody:
-        "HinglishTube ek web app hai jo students, developers, aur learners ke liye banaya gaya hai taaki wo YouTube lectures, tutorials, podcasts aur talks ko crisp study notes mein badal sakein. Lambe videos ko baar-baar scrub karne ke bajay aapko TLDR, summary, timestamped topic notes, key takeaways, aur key terms milte hain — Roman Hinglish ya saaf English mein.",
+        "HinglishTube ek web app hai jo students, developers, aur learners ke liye banaya gaya hai taaki wo YouTube videos, lectures, class recordings, meetings, podcasts aur talks ko crisp study notes mein badal sakein. Lambe recordings ko baar-baar scrub karne ke bajay aapko TLDR, summary, timestamped topic notes, key takeaways, aur key terms milte hain — Roman Hinglish ya saaf English mein.",
       whyTitle: "Ye kyun banaya gaya",
       whyBody:
         "Hum mein se zyada log concepts tab sabse jaldi samajhte hain jab notes usi bhasha mein hon jisme hum sochte aur revise karte hain — English technical words ke saath natural conversational Hindi (Hinglish), ya crisp English. Ek 2 ghante ka lecture dekhna aasan hai, par bina notes ke revise karna mushkil. HinglishTube us problem ko solve karta hai.",
@@ -1331,15 +1383,15 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       howSteps: [
         {
           title: "1. Short ya Long video chunein",
-          body: "Chhoti video ka link seedha analyze karne ke liye Short video chunein, aur lambe lectures ya courses ke liye Long video mode switch karein.",
+          body: "YouTube link ko seedha analyze karne ke liye Short video chunein (sirf Google Gemini API key), ya kisi bhi video, lecture, class recording, meeting ya podcast ka transcript paste karke kisi bhi supported provider ke saath Long video mode switch karein.",
         },
         {
-          title: "2. YouTube link ya transcript paste karein",
-          body: "Short mode mein public YouTube link paste karein. Long mode mein YouTube ke 'Show transcript' se text copy karke paste karein — hamara parser hidden duration labels hata kar timestamps saaf kar deta hai.",
+          title: "2. YouTube link ya koi bhi transcript paste karein",
+          body: "Short mode mein public YouTube link paste karein. Long mode mein kisi bhi source ka transcript paste karein — YouTube ('Show transcript'), lecture, class recording, meeting, ya podcast. Hamara parser hidden formatting hata kar timestamps saaf kar deta hai.",
         },
         {
           title: "3. Aapka AI provider notes banata hai",
-          body: "Hamara backend aapki API key ke saath aapke chune hue AI provider ki madad se video ya chunked transcript ko analyze karta hai aur summary, timestamped notes, takeaways, aur key terms Hinglish ya English mein generate karta hai.",
+          body: "Hamara backend aapki API key ke saath Short mode mein Google Gemini se YouTube link ya Long mode mein kisi bhi supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, Groq) se chunked transcript analyze karta hai aur summary, timestamped notes, takeaways, aur key terms Hinglish ya English mein generate karta hai.",
         },
         {
           title: "4. Padhein, copy karein, download karein ya save rakhein",
@@ -1349,13 +1401,19 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       modesTitle: "Short vs Long video mode",
       modesShortTitle: "Short video mode",
       modesShortBody:
-        "Chhote explainers, coding overviews, aur short talks ke liye best. Sirf public YouTube link paste karein aur video-capable AI provider seedha video dekh kar notes banata hai.",
+        "Ismein public YouTube link lagta hai aur ye sirf Google Gemini API keys ke saath kaam karta hai — Google Gemini hi ekmatra supported provider hai jo link se seedha video analyze kar sakta hai. Chhote explainers, coding overviews, aur short talks ke liye best.",
       modesLongTitle: "Long video mode",
       modesLongBody:
-        "30 minute se lekar kai ghanto ke lectures ke liye bana hai. Long videos pasted transcript use karte hain jo zyada fast, reliable, aur YouTube cloud IP blocks se free hota hai — har ~8,000 words ke chunk ko stream aur cache karta hai.",
+        "Har supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, Groq) ke saath kaam karta hai aur sirf YouTube tak seemit nahi hai. Kisi bhi video, lecture, class recording, meeting ya podcast ka transcript paste karein — ye har ~8,000 words ke chunk ko live streaming aur cache ke saath process karta hai. Chahein toh Open video link aur clickable timestamps ke liye optional YouTube link bhi add kar sakte hain.",
+      notesExtTitle: "Transcript nahi hai? Notes extension use karein",
+      notesExtBody:
+        "Notes ek free Chrome extension hai (sirf desktop Chrome ke liye) jo online class tab ki audio background mein record karta hai aur poora timestamped transcript banata hai. Ye un LMS aur class recordings ke liye bana hai jo transcript nahi dete. Ye aapki apni Google Gemini API key ke saath kaam karta hai, aur audio seedha aapke browser se Google ko jaata hai — hamare server ke through nahi. Recording khatam hone par transcript copy karein aur notes paane ke liye yahan Long video mode mein paste karein.",
+      notesExtNote:
+        "Live streams supported nahi hain, aur DRM use karne wale kuch course platforms audio capture block kar sakte hain. Iska use sirf usi content ke liye karein jise access karne ka adhikar aapko hai, sirf personal study ke liye.",
+      notesExtCta: "Notes extension lein",
       featuresTitle: "Mukhya Features",
       featuresList: [
-        "Dual mode: chhoti videos ke liye direct YouTube link aur lambi videos ke liye clean pasted-transcript chunking.",
+        "Dual mode: Short mode mein direct YouTube link (sirf Google Gemini) aur Long mode mein kisi bhi video, lecture, class recording, meeting ya podcast ke pasted transcript ki chunking (sabhi 5 supported providers).",
         "Notes ki language (Roman Hinglish ya English) aur website ki language (EN / HI) alag-alag choose karne ki suvidha.",
         "Smart transcript cleaner jo YouTube ke glued labels ('44 seconds', '1 minute, 9 seconds') aur noise tags hata kar real timestamps rakhta hai.",
         "Live SSE streaming, sequential processing, rate-limit fallback, aur failed chunks ke liye single-click Retry.",
@@ -1365,14 +1423,14 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
       tipsTitle: "Behtar results ke liye tips",
       tipsList: [
         "Long video mode mein optional Video title bhar dein taaki aapka saved note turant pehchan mein aaye.",
-        "YouTube ke 'Show transcript' panel se seedha copy-paste karein — formatting khud saaf ho jayegi.",
+        "Kisi bhi source ka transcript paste karein — lectures, class recordings, meetings, podcasts, ya YouTube ka 'Show transcript' panel — timestamps manually saaf karne ki zaroorat nahi.",
         "Complex English lectures ko aasani se samajhne ke liye Notes language ko Hinglish par rakhein.",
         "Revision ke liye Markdown download karke Notion ya Obsidian mein save kar sakte hain.",
       ],
       limitsTitle: "Limitations",
       limitsList: [
         "AI se bane notes mein galtiyan ya chhoti details miss ho sakti hain — zaroori facts, code ya formulas ko original video se zaroor verify karein.",
-        "Short video mode mein sirf public YouTube videos hi kaam karti hain (private ya restricted videos access nahi hotin).",
+        "Short video mode mein sirf public YouTube videos aur Google Gemini API key kaam karti hain (private ya restricted videos access nahi hotin). Long video mode sabhi supported providers ke saath koi bhi transcript accept karta hai.",
         "Notes ki quality video ki audio clarity ya transcript ki accuracy par depend karti hai.",
       ],
       creatorTitle: "Creator ke baare mein",
@@ -1398,14 +1456,14 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "service",
           title: "2. Service ka Vivaran",
           paragraphs: [
-            "HinglishTube ek web tool hai jise Siddharth Productions (HinglishTube ke operator) operate karte hain, aur jo public YouTube video links aur user ke pasted transcripts se aapke chune hue AI provider ki API key ke zariye summaries, timestamped notes, takeaways, aur key terms generate karta hai.",
+            "HinglishTube ek web tool hai jise Siddharth Productions (HinglishTube ke operator) operate karte hain, aur jo aapki apni API key se summaries, timestamped notes, takeaways, aur key terms generate karta hai. Short video mode public YouTube video links accept karta hai aur sirf Google Gemini API keys ke saath kaam karta hai (yahi ek supported provider hai jo link se seedha video analyze kar sakta hai). Long video mode sirf YouTube tak seemit nahi hai: ye kisi bhi user-provided transcript (jaise kisi bhi video, lecture, class recording, meeting ya podcast) ko accept karta hai aur har supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, aur Groq) ke saath kaam karta hai.",
           ],
         },
         {
           id: "acceptable-use",
           title: "3. Sahi Upyog (Acceptable Use)",
           paragraphs: [
-            "Aap HinglishTube ka upyog sirf personal, educational, aur legal purposes ke liye kar sakte hain. Service ka galat istemal karna, rate limits bypass karne ki koshish karna, backend par load daalna, ya kisi gair-kanooni kaam ke liye use karna mana hai.",
+            "Aap HinglishTube ka upyog sirf personal, educational, aur legal purposes ke liye kar sakte hain. Service ka galat istemal karna, rate limits bypass karne ki koshish karna, backend par load daalna, ya kisi gair-kanooni kaam ke liye use karna mana hai. Record ya transcribe kiye gaye course material ko share ya resell na karein.",
           ],
         },
         {
@@ -1443,6 +1501,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           paragraphs: [
             "HinglishTube notes banane ke liye us AI provider ki API use karta hai jiski key aap daalte hain, aur video references ke liye YouTube ka upyog karta hai. Apni API key ko surakshit rakhne, uski usage, quota, aur kisi bhi billing ya charges ki poori zimmedari aapki hai.",
             "YouTube links aur AI provider APIs par unki apni terms of service aur policies laagu hoti hain.",
+            "Notes Chrome extension, Siddharth Productions ka ek alag companion tool hai jiski apni privacy practices hain. Aap iska upyog sirf usi content ke liye kar sakte hain jise access karne ka adhikar aapko hai aur aapko apne course platform ke terms follow karne honge.",
           ],
         },
         {
@@ -1477,7 +1536,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "data-processed",
           title: "2. Aapka Submit Kiya Hua Data",
           paragraphs: [
-            "Jab aap Short video mode mein YouTube link ya Long video mode mein transcript text aur optional title submit karte hain, toh wo data hamare server ke through aapki API key wale AI provider ko sirf aapke notes generate karne ke liye bheja jaata hai.",
+            "Jab aap Short video mode mein YouTube link (sirf aapki Google Gemini API key se process hota hai) ya Long video mode mein koi bhi transcript text — video, lecture, class recording, meeting ya podcast ka — aur optional title (Google Gemini, OpenAI, Anthropic, OpenRouter ya Groq se process hota hai) submit karte hain, toh wo data hamare server ke through aapki API key wale AI provider ko sirf aapke notes generate karne ke liye bheja jaata hai. Long mode mein optional YouTube link sirf aapke note mein save hota hai aur AI provider ko kabhi nahi bheja jaata.",
             "Siddharth Productions (HinglishTube ke operator) aapke submitted links, transcripts, ya generated notes ko apni kisi database mein store nahi karte.",
           ],
         },
@@ -1516,19 +1575,26 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "provider-privacy",
           title: "7. AI Provider Processing",
           paragraphs: [
-            "Notes generate karne ke liye aapke chune hue AI provider ko bheja gaya content us provider ki apni Privacy Policy aur API terms ke anusaar process hota hai.",
+            "Notes generate karne ke liye aapke chune hue AI provider ko bheja gaya content (Short mode mein Google Gemini ko YouTube link, ya Long mode mein kisi bhi supported provider ko pasted transcript text) us provider ki apni Privacy Policy aur API terms ke anusaar process hota hai.",
+          ],
+        },
+        {
+          id: "notes-extension",
+          title: "8. Notes Extension",
+          paragraphs: [
+            "Notes extension: ye ek alag tool hai. Ye aapki API key aur transcripts ko aapke browser mein store karta hai aur aapki apni key se audio seedha aapke browser se Google ko bhejta hai. Ye hamare servers par audio nahi bhejta. HinglishTube ko transcript sirf tab milta hai jab aap use yahan paste karte hain.",
           ],
         },
         {
           id: "children",
-          title: "8. Bachon ki Privacy",
+          title: "9. Bachon ki Privacy",
           paragraphs: [
             "Ye service 13 saal se kam umar ke bachon ke liye nahi hai aur Siddharth Productions (HinglishTube ke operator) jaan-boojh kar unse koi personal data collect nahi karte.",
           ],
         },
         {
           id: "contact",
-          title: "9. Contact aur Policy Updates",
+          title: "10. Contact aur Policy Updates",
           paragraphs: [
             "App mein badlav ke saath Siddharth Productions (HinglishTube ke operator) is Privacy Policy ko update kar sakte hain aur 'Last updated' date update ki jayegi. Kisi bhi feedback ya privacy sawaal ke liye footer ya About page ke social links par message karein.",
           ],
@@ -1549,7 +1615,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "what-is-hinglishtube",
           question: "HinglishTube kya hai?",
           answer:
-            "Ek tool jo AI ki madad se YouTube videos ko summary, timestamped notes, key takeaways, aur key terms mein badal deta hai.",
+            "Ek tool jo AI ki madad se YouTube links (Short mode, sirf Google Gemini) ya kisi bhi video, lecture, class recording, meeting ya podcast ke pasted transcript (Long mode, sabhi supported providers) ko summary, timestamped notes, key takeaways, aur key terms mein badal deta hai.",
         },
         {
           id: "need-api-key",
@@ -1561,7 +1627,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "supported-providers",
           question: "Kaun-kaun se providers supported hain?",
           answer:
-            "Google Gemini, OpenAI, Anthropic, OpenRouter aur Groq. Key valid honi chahiye aur save karte samay verify hoti hai.",
+            "Google Gemini, OpenAI, Anthropic, OpenRouter aur Groq. Short video mode sirf Google Gemini API keys ke saath kaam karta hai. Long video mode har supported provider ke saath kaam karta hai.",
         },
         {
           id: "any-provider-key",
@@ -1576,10 +1642,16 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
             "Har provider apni API key ek alag format mein deta hai. Jis provider ne aapki key jaari ki hai use dropdown mein chunein, key dobara paste karein, aur verify karein.",
         },
         {
+          id: "short-mode-api-key",
+          question: "Short video mode ke liye kaun si API key chahiye?",
+          answer:
+            "Short video mode ke liye Google Gemini API key chahiye, kyunki yahi link se seedha YouTube video ko analyze karta hai.",
+        },
+        {
           id: "short-mode-unsupported-key",
           question: "Meri key ke saath Short video mode kyun kaam nahi kar raha?",
           answer:
-            "Link se video ko seedha analyze karne ke liye aisa provider chahiye jo video input support karta ho. Agar aapka provider support nahi karta, toh Long video mode use karein aur transcript paste karein.",
+            "Short video mode sirf Google Gemini API keys ke saath kaam karta hai, kyunki yahi ek supported provider hai jo link se seedha video analyze kar sakta hai. Agar aap OpenAI, Anthropic, OpenRouter ya Groq use kar rahe hain, toh Long video mode mein koi bhi transcript paste karein.",
         },
         {
           id: "is-api-key-safe",
@@ -1609,20 +1681,37 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
           id: "short-vs-long",
           question: "Short aur Long video mode mein kya farq hai?",
           answer:
-            "Short mode YouTube link lekar video ko seedha analyze karta hai. Long mode pasted transcript par kaam karta hai, jo lambe videos ke liye zyada tez aur reliable hota hai.",
+            "Short mode mein YouTube link lagta hai aur ye seedha video analyze karne ke liye sirf Google Gemini API keys ke saath kaam karta hai. Long mode har supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, Groq) ke saath kaam karta hai aur sirf YouTube tak seemit nahi hai — kisi bhi video, lecture, class recording, meeting ya podcast ka transcript paste karein aur notes paayein.",
+        },
+        {
+          id: "long-mode-non-youtube",
+          question: "Kya main Long video mode un videos ke liye use kar sakta hoon jo YouTube par nahi hain?",
+          answer:
+            "Haan. Kisi bhi video, lecture, class recording ya meeting ka transcript paste karein, aur koi bhi supported provider chunein.",
         },
         {
           id: "how-to-get-transcript",
           question: "Main kisi video ka transcript kaise nikaalun?",
           answer:
-            "YouTube par video kholein, description ke neeche '...more' par click karein, 'Show transcript' chunein, poora text select karke copy karein aur Long video box mein paste kar dein.",
+            "Aap kisi bhi source se transcript paste kar sakte hain — lecture, class recording, meeting, podcast, ya video. YouTube videos ke liye video kholein, description ke neeche '...more' par click karein, 'Show transcript' chunein, poora text select karke copy karein aur Long video box mein paste kar dein.",
+        },
+        {
+          id: "class-video-no-transcript",
+          question: "Agar meri class video ka transcript nahi hai toh kya karein?",
+          answer:
+            "Notes Chrome extension use karein. Ye class ki audio record karta hai aur ek timestamped transcript banata hai, jise aap Long video mode mein paste kar sakte hain.",
+        },
+        {
+          id: "notes-extension-mobile",
+          question: "Kya Notes extension mobile par kaam karta hai?",
+          answer: "Nahi. Ye sirf desktop Chrome par kaam karta hai.",
         },
         {
           id: "mode-mismatch",
           question:
             "Agar main Short video mode mein transcript paste kar doon, ya Long video mode mein link daal doon toh kya hoga?",
           answer:
-            "App ek error dikhakar sahi mode par switch karne ko kahegi. Short mode sirf YouTube links accept karta hai, aur Long mode sirf pasted transcripts accept karta hai.",
+            "App ek error dikhakar sahi mode par switch karne ko kahegi. Short mode sirf YouTube links accept karta hai (sirf Google Gemini API key), aur Long mode koi bhi pasted transcript accept karta hai (sabhi supported providers ke saath).",
         },
         {
           id: "long-mode-video-link",
@@ -1781,6 +1870,7 @@ export const TRANSLATIONS: Record<UiLanguage, TranslationContent> = {
 };
 
 export const WEBSITE_URL = "https://siddharthproduction.vercel.app/";
+export const NOTES_EXTENSION_URL = "https://notes-chrome-extension.vercel.app/";
 
 export const SOCIAL_LINKS = [
   {

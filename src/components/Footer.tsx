@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { TranslationContent } from "../i18n";
-import { SOCIAL_LINKS, WEBSITE_URL } from "../i18n";
+import { NOTES_EXTENSION_URL, SOCIAL_LINKS, WEBSITE_URL } from "../i18n";
 import { SocialIcon } from "./SocialIcons";
 
 interface FooterProps {
@@ -84,6 +84,16 @@ export function Footer({ t, onBrandClick }: FooterProps) {
                   >
                     {t.nav.faq}
                   </Link>
+                </li>
+                <li>
+                  <a
+                    href={NOTES_EXTENSION_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[44px] lg:min-h-0 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors"
+                  >
+                    {t.footer.notesExtensionLink}
+                  </a>
                 </li>
               </ul>
             </div>

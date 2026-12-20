@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import type { TranslationContent } from "../i18n";
-import { SOCIAL_LINKS, WEBSITE_URL } from "../i18n";
+import { NOTES_EXTENSION_URL, SOCIAL_LINKS, WEBSITE_URL } from "../i18n";
 import { SocialIcon } from "../components/SocialIcons";
 
 export function AboutPage({ t }: { t: TranslationContent }) {
@@ -78,6 +78,31 @@ export function AboutPage({ t }: { t: TranslationContent }) {
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
                   {a.modesLongBody}
                 </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-3 pt-6 md:pt-8 border-t border-zinc-200/80 dark:border-zinc-800 min-w-0">
+            <h2 className="text-lg sm:text-xl font-semibold text-zinc-950 dark:text-zinc-50 break-words">
+              {a.notesExtTitle}
+            </h2>
+            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 space-y-3 min-w-0">
+              <p className="text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed break-words">
+                {a.notesExtBody}
+              </p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed break-words">
+                {a.notesExtNote}
+              </p>
+              <div className="pt-1">
+                <a
+                  href={NOTES_EXTENSION_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors"
+                >
+                  <span>{a.notesExtCta}</span>
+                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </section>

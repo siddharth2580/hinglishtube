@@ -22,7 +22,7 @@ import { NotesCard } from "./components/NotesCard";
 import { RateLimitBanner } from "./components/RateLimitBanner";
 import { Toast } from "./components/Toast";
 import type { ToastState } from "./components/Toast";
-import { TRANSLATIONS } from "./i18n";
+import { NOTES_EXTENSION_URL, TRANSLATIONS } from "./i18n";
 import { FaqPage } from "./pages/FaqPage";
 import { AboutPage, PrivacyPage, TermsPage } from "./pages/InfoPages";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -2799,6 +2799,17 @@ export default function App() {
                           </label>
                           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed break-words">
                             {t.home.transcriptHelper}
+                          </p>
+                          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed break-words">
+                            {t.home.notesExtensionPrompt}{" "}
+                            <a
+                              href={NOTES_EXTENSION_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center min-h-[44px] -my-2.5 lg:min-h-0 lg:my-0 font-medium text-red-600 dark:text-red-400 hover:underline underline-offset-4 transition-colors"
+                            >
+                              {t.home.notesExtensionLinkLabel}
+                            </a>
                           </p>
                           <textarea
                             ref={pastedTextareaRef}

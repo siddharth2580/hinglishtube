@@ -21,8 +21,8 @@ Notes can be generated in natural Roman Hinglish or clear professional English.
 
 ## Features
 
-- **Short video mode:** paste a YouTube link (requires a provider that supports direct video input, such as Google Gemini)
-- **Long video mode:** paste a transcript; works with every supported provider and handles very long videos by chunking
+- **Short video mode:** paste a YouTube link (works only with a Google Gemini API key)
+- **Long video mode:** works with every supported provider (Google Gemini, OpenAI, Anthropic, OpenRouter, Groq) and is not limited to YouTube — paste the transcript of any video, lecture, class recording, meeting or podcast; handles very long transcripts by chunking
 - **Bring your own API key:** Google Gemini, OpenAI, Anthropic, OpenRouter and Groq. The key is verified before saving and matched to the selected provider
 - **Live streaming:** long-video notes appear part by part as they are generated
 - **Stop, Resume and Auto-resume:** pause on rate limits and continue later without losing progress
@@ -35,11 +35,11 @@ Notes can be generated in natural Roman Hinglish or clear professional English.
 ## How it works
 
 1. Choose **Short** or **Long** video mode.
-2. Paste a YouTube link, or the video's transcript.
+2. Paste a YouTube link (Short mode), or any transcript (Long mode).
 3. Your AI provider analyzes it and returns structured notes.
 4. Read, copy, download, or save the notes in your browser.
 
-**Getting a transcript:** open the video on YouTube, click "...more" under the description, choose "Show transcript", select all, copy, and paste it into Long video mode.
+**Getting a transcript:** paste the transcript of any video, lecture, class recording, meeting or podcast. For YouTube videos, click "...more" under the description, choose "Show transcript", select all, copy, and paste it into Long video mode. No transcript for an online class recording? Use the [Notes Chrome extension](https://notes-chrome-extension.vercel.app/) (desktop Chrome only).
 
 ## Tech stack
 
@@ -100,7 +100,7 @@ Deployed on Render as a Web Service.
 ## Limitations
 
 - AI-generated notes can contain mistakes. Please verify important information.
-- Short mode with a link works only with providers that support video input.
+- Short mode with a YouTube link works only with a Google Gemini API key.
 - Speed and limits depend on your API key and provider.
 - Saved notes do not sync between devices (use backup/import).
 
