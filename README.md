@@ -134,4 +134,4 @@ For questions or feedback, reach out on social media:
 
 ## License
 
-All rights reserved. © 2026 Siddharth Productions.
+All rights reserved. © 2027 Siddharth Productions.
