@@ -131,7 +131,3 @@ For questions or feedback, reach out on social media:
 - Reddit: https://www.reddit.com/user/siddharthsharma01/
 - Threads: https://www.threads.com/@thesiddharth.in
 - X (Twitter): https://x.com/siddharth_in
-
-## License
-
-All rights reserved. © 2027 Siddharth Productions.
