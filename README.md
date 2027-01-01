@@ -128,6 +128,4 @@ For questions or feedback, reach out on social media:
 
 - Website: https://siddharthproduction.vercel.app/
 - Instagram: https://www.instagram.com/thesiddharth.in/
-- Reddit: https://www.reddit.com/user/siddharthsharma01/
 - Threads: https://www.threads.com/@thesiddharth.in
-- X (Twitter): https://x.com/siddharth_in
